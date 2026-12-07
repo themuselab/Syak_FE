@@ -174,7 +174,13 @@ export function PortfolioScreen() {
   };
   const refreshRef = useRef(feed.refresh);
   refreshRef.current = feed.refresh;
-  useEffect(() => refreshRef.current(), [userId]);
+  const previousUserId = useRef(userId);
+  useEffect(() => {
+    if (previousUserId.current !== userId) {
+      previousUserId.current = userId;
+      refreshRef.current();
+    }
+  }, [userId]);
   useEffect(() => {
     const timer = setTimeout(
       () => setFilters((f) => ({ ...f, search: draft })),

@@ -20,7 +20,8 @@ export function SplashScreen() {
   useEffect(() => {
     let cancelled = false;
     // 다음 화면(홈)의 지도 SDK를 스플래시 대기 시간 동안 병렬로 받아 둔다.
-    preloadHomeMap();
+    const portfolioEnabled = process.env.EXPO_PUBLIC_CONSUMER_V2 !== 'false';
+    if (!portfolioEnabled) preloadHomeMap();
     // 최소 표시시간(브랜드 로딩) — 세션 확인이 빨라도 깜빡임 없이 잠깐 보여준다.
     const minDelay = new Promise<void>((resolve) => setTimeout(resolve, 1200));
 
@@ -38,7 +39,7 @@ export function SplashScreen() {
       }
       await minDelay;
       if (cancelled) return;
-      if (loggedIn || (await guest)) router.replace('/home'); // 둘러보기를 한 번 누른 비회원도 바로 홈
+      if (portfolioEnabled || loggedIn || (await guest)) router.replace('/home'); // 둘러보기를 한 번 누른 비회원도 바로 홈
       else setRevealed(true);
     })();
 

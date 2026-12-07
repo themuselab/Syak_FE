@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ConsumerAuthView } from '@/shared/consumer/ConsumerAuthView';
-import { isAppleDevice, loginReturnPath, oauthUrl, type ConsumerProvider } from '@/shared/consumer/authNavigation';
+import { loginReturnPath, oauthUrl, type ConsumerProvider } from '@/shared/consumer/authNavigation';
 import { getSocialToken, SocialAuthCancelledError } from '@/shared/domain/auth/socialAuth';
 import { useSocialLogin } from '@/shared/domain/auth/auth.queries';
 import { API_URL } from '@/shared/lib/env';
@@ -17,5 +17,5 @@ export function LoginScreen({intro=false,revealed=true}:{intro?:boolean;revealed
     catch(e) {if(!(e instanceof SocialAuthCancelledError))setError('로그인에 실패했어요. 잠시 후 다시 시도해 주세요.');}
     finally {setBusy(false);}
   }
-  return <ConsumerAuthView splash={intro&&!revealed} apple={shell?shell.platform==='ios':isAppleDevice()} busy={busy} error={error} onProvider={onProvider} onBrowse={()=>router.replace('/home')} onClose={intro?undefined:()=>router.replace('/home')}/>;
+  return <ConsumerAuthView splash={intro&&!revealed} apple={shell?.platform==='ios'} busy={busy} error={error} onProvider={onProvider} onBrowse={()=>router.replace('/home')} onClose={intro?undefined:()=>router.replace('/home')}/>;
 }

@@ -156,11 +156,13 @@ export function PortfolioScreen() {
   const [photo, setPhoto] = useState<PortfolioCard | null>(null);
   const entryHandled=useRef(false);
   useEffect(()=>{
-    if(!userId||entryHandled.current)return;
+    if(access.status==='loading'||entryHandled.current)return;
     entryHandled.current=true;
     const photoId=new URLSearchParams(location.search).get('photo');
-    if(photoId)void apiFetch<PortfolioCard>(`/portfolios/${encodeURIComponent(photoId)}`).then(setPhoto).catch(()=>{});
-  },[userId]);
+    if(photoId)void access.openDetail(`/home?photo=${encodeURIComponent(photoId)}`,()=>{
+      void apiFetch<PortfolioCard>(`/portfolios/${encodeURIComponent(photoId)}`).then(setPhoto).catch(()=>{});
+    });
+  },[access.status,access.openDetail]);
   const feed = usePortfolioFeed(filters);
   const designs = useSavedDesigns();
   const memberData = useMemberData(memberRequest, tab === "my", userId);

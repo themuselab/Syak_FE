@@ -199,6 +199,14 @@ const shadow = {
 
 
 module.exports = {
+  consumer: {
+    bg: colors.gray[900], panel: colors.gray[800], input: colors.gray[700],
+    text: colors.gray[50], muted: colors.gray[500], primary: colors.primary[500],
+    border: colors.gray[500], radius: '8px',
+    glass: 'rgba(33,37,41,.84)', 'glass-panel': 'rgba(52,58,64,.84)',
+    'glass-border': 'rgba(255,255,255,.16)', 'glass-blur': '16px',
+    font: "Pretendard,'Pretendard-Regular',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif",
+  },
   colors: { ...colors, text, line, surface, brand, status, accent, social, overlay, onboarding },
   fontFamily,
   fontSize,

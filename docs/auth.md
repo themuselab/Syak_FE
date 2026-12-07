@@ -101,3 +101,13 @@ src/screens/my/MyScreen.tsx     # 로그아웃 useSignOut 연결, 회원 시 use
 - `POST /auth/review/login`으로 기존 소비자 HttpOnly 세션을 발급받는다. 정상 로그인 후 홈·즐겨찾기·알림·탈퇴는 일반 소비자와 같은 기능이다.
 - 비밀번호는 컴포넌트 메모리에서만 사용하고 닫기·로그인 성공 시 지운다. 분석 이벤트와 영구 저장소에 기록하지 않는다.
 - 웹뷰 셸의 원격 화면에 추가되므로 네이티브 재빌드 없이 앱 웹 배포로 반영한다. 계정 발급 및 서버 배포가 먼저 필요하다.
+# 2026-12-08 소비자 v2 인증 진입점
+
+- 로그인 상태의 단일 출처는 `src/shared/domain/auth/auth.store.ts`다. 루트에서 `ensureSession()`을 한 번 시작하고 화면은 같은 상태를 구독한다. 스플래시는 인증 응답을 기다리지 않는다.
+- 비회원은 피드를 탐색할 수 있다. 사진·샵 상세는 `useDetailAccess().openDetail()`을 거쳐 로그인으로 이동하고, 성공하면 선택했던 상세 주소로 돌아온다. 직접 `/shop/[id]`로 들어오는 경로도 검사한다.
+- 앱 WebView는 기존 네이티브 소셜 SDK를 유지한다. 일반 브라우저는 API의 `/auth/web/{provider}/start` → 제공사 → `/auth/web/{provider}/callback`을 사용한다. 토큰은 URL이나 localStorage에 저장하지 않는다.
+- 일반 브라우저는 기기와 관계없이 카카오·네이버만 제공한다. Apple 버튼은 iOS 앱 셸에만 표시한다. 기존 심사 계정 폼은 `/review-login`에 유지한다.
+- `src/shared/consumer/`의 로그인 컴포넌트·기기 정책·이미지 로딩 정책은 앱에서 작성하고 `node scripts/sync-consumer-ui.cjs`로 형제 web 레포에 동기화한다. 각각 독립 배포하므로 양쪽 변경을 함께 커밋한다.
+- 디자인 값은 `src/shared/theme/tokens.js`의 `consumer`가 원본이며 같은 스크립트가 브라우저 CSS 변수를 생성한다. 생성된 `tokens.css`는 직접 수정하지 않는다.
+- 글래스 심볼은 Figma 소비자 페이지의 `147:3641` 화면 안 `Group 99`를 3x PNG로 내보낸 `assets/images/syak-symbol-glass.png`다. 스크린샷을 잘라 사용한 이미지가 아니다.
+

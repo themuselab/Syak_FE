@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import { Pressable, Text } from 'react-native';
+import { colors } from '@/shared/theme/colors';
 
 type Props = {
   label: string;
@@ -24,10 +25,10 @@ export function SocialLoginButton({
       onPress={onPress}
       disabled={disabled}
       className="h-12 flex-row items-center justify-center gap-2 rounded-sm"
-      style={{ backgroundColor, opacity: disabled ? 0.6 : 1 }}
+      style={{ backgroundColor:colors.gray[900],borderColor:colors.gray[500],borderWidth:1, opacity: disabled ? 0.6 : 1 }}
     >
-      <Image source={icon} style={{ width: 24, height: 24 }} contentFit="contain" />
-      <Text className="text-label-l font-pretendard-semibold" style={{ color: textColor }}>
+      <Image source={icon} style={{ width: 24, height: 24 }} contentFit="contain" tintColor={colors.white} />
+      <Text className="text-label-l font-pretendard-semibold" style={{ color: colors.white }}>
         {label}
       </Text>
     </Pressable>

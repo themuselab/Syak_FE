@@ -5,7 +5,7 @@ import { View } from 'react-native';
 // 핑크 배경 위에 올라가므로 둘 다 흰 계열이다.
 //  symbol    : 360x360 (반투명 흰 그라데이션 S)
 //  wordmark  : 452x192, 핑크 원본(logo-syak.png)에서 글자 모양은 그대로 두고 색만 흰색으로 뽑은 것
-const symbolSource = require('../../../../assets/images/syak-symbol.png');
+const symbolSource = require('../../../../assets/images/syak-symbol-glass.png');
 const wordmarkSource = require('../../../../assets/images/logo-syak-white.png');
 
 const WORDMARK_RATIO = 192 / 452; // h/w

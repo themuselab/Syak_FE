@@ -21,7 +21,6 @@ import { LoginPanel } from './components/LoginPanel';
 import { OnboardingBackground } from './components/OnboardingBackground';
 import { SocialLoginButton } from './components/SocialLoginButton';
 import { SyakLogo } from './components/SyakLogo';
-import { ReviewLoginForm } from './components/ReviewLoginForm';
 import { colors } from '@/shared/theme/colors';
 
 const appleIcon = require('../../../assets/icons/social-apple.png');
@@ -138,7 +137,7 @@ export function LoginScreen({ intro = false, revealed = true }: Props) {
                     : 0.9,
                 }}
               >
-                {'빈자리·예약·할인 정보\n샥에서 한 번에 모아보기'}
+                {'마음에 드는 디자인,\n원하는 시간에'}
               </Animated.Text>
               {/* 스플래시 태그라인 — 같은 자리에서 전환 초반에 사라진다 */}
               {intro && (
@@ -150,7 +149,7 @@ export function LoginScreen({ intro = false, revealed = true }: Props) {
                     opacity: progress.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0.9, 0, 0] }),
                   }}
                 >
-                  빈자리, 샥 찾자
+                  마음에 드는 디자인, 원하는 시간에
                 </Animated.Text>
               )}
             </View>
@@ -200,7 +199,6 @@ export function LoginScreen({ intro = false, revealed = true }: Props) {
               </Text>
             </Pressable>
           )}
-          <ReviewLoginForm disabled={busy} />
         </LoginPanel>
       </View>
     </OnboardingBackground>

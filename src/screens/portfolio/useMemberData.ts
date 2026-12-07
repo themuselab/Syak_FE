@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import type { Member, SavedShop } from "./MemberTabs.web";
+import type { SavedShop } from "./MemberTabs.web";
+import { useAuthStore } from '@/shared/domain/auth/auth.store';
 
 export type MemberRequest = <T>(path: string, body?: object) => Promise<T>;
 export function useMemberData(request: MemberRequest, enabled: boolean, sessionKey?: string) {
-  const [member, setMember] = useState<Member | null>(null);
+  const member=useAuthStore(state=>state.user);
   const [favorites, setFavorites] = useState<SavedShop[]>([]);
   const [favoriteEnabled, setFavoriteEnabled] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(false);
@@ -14,14 +15,13 @@ export function useMemberData(request: MemberRequest, enabled: boolean, sessionK
     let active = true;
     setLoading(true);
     setError("");
-    setMember(null);
     setFavorites([]);
     setFavoriteEnabled(null);
     (async () => {
       try {
-        const profile = await request<Member>("/users/me");
+        const profile = await useAuthStore.getState().ensureSession();
         if (!active) return;
-        setMember(profile);
+        if (!profile) return;
         const [saved, settings] = await Promise.allSettled([
           request<{ favorites: SavedShop[] }>("/favorites"),
           request<{ favoriteEnabled: boolean }>("/notifications/settings"),
@@ -34,7 +34,6 @@ export function useMemberData(request: MemberRequest, enabled: boolean, sessionK
         else setError("알림 설정을 불러오지 못했어요.");
       } catch (error) {
         if (!active) return;
-        setMember(null);
         setFavorites([]);
         setFavoriteEnabled(null);
         if ((error as { status?: number }).status !== 401)

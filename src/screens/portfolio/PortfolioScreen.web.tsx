@@ -22,6 +22,8 @@ import {
 } from "@/shared/domain/portfolio/usePortfolioFeed";
 
 import { useAuthStore } from "@/shared/domain/auth/auth.store";
+import { useDetailAccess } from '@/shared/domain/auth/useDetailAccess';
+import { apiFetch } from '@/shared/api/client';
 
 import { useHardwareBack } from "@/shared/lib/backStack";
 import { markShopSource } from "@/shared/lib/analytics";
@@ -139,6 +141,7 @@ function PhotoDetail({
   );
 }
 export function PortfolioScreen() {
+  const access=useDetailAccess();
   const insets = useSafeAreaInsets();
   const userId = useAuthStore((state) => state.user?.id);
   const [filters, setFilters] = useState<PortfolioFilters>(initial);
@@ -151,6 +154,13 @@ export function PortfolioScreen() {
   }, []);
   const [sortOpen, setSortOpen] = useState(false);
   const [photo, setPhoto] = useState<PortfolioCard | null>(null);
+  const entryHandled=useRef(false);
+  useEffect(()=>{
+    if(!userId||entryHandled.current)return;
+    entryHandled.current=true;
+    const photoId=new URLSearchParams(location.search).get('photo');
+    if(photoId)void apiFetch<PortfolioCard>(`/portfolios/${encodeURIComponent(photoId)}`).then(setPhoto).catch(()=>{});
+  },[userId]);
   const feed = usePortfolioFeed(filters);
   const designs = useSavedDesigns();
   const memberData = useMemberData(memberRequest, tab === "my", userId);
@@ -190,8 +200,10 @@ export function PortfolioScreen() {
     else setSortOpen(false);
   });
   function selectPhoto(card: PortfolioCard) {
-    rememberPortfolioCategory(card.category);
-    setPhoto(card);
+    void access.openDetail(`/home?photo=${encodeURIComponent(card.id)}`,()=>{
+      rememberPortfolioCategory(card.category);
+      setPhoto(card);
+    });
   }
   return (
     <main
@@ -428,7 +440,7 @@ export function PortfolioScreen() {
           <V2Icon name={tab === "my" ? "user-solid" : "user"} />
         </button>
       </nav>
-      {photo && (
+      {photo && access.user && (
         <PhotoDetail
           key={photo.id}
           card={photo}

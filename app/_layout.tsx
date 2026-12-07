@@ -16,6 +16,7 @@ import { ShellInsets } from '@/shell/ShellInsets';
 import { usePushSetup } from '@/shared/domain/notification/push';
 import { markNotificationOpened } from '@/shared/domain/notification/notification.api';
 import { queryClient } from '@/shared/lib/queryClient';
+import { useAuthStore } from '@/shared/domain/auth/auth.store';
 
 // 하단 탭바 없음 → 루트 스택. '/' 진입은 app/index.tsx가 splash로 보낸다.
 SplashScreen.preventAutoHideAsync();
@@ -27,6 +28,7 @@ function handlePushOpen(path: string) {
 }
 
 export default function RootLayout() {
+  useEffect(() => { void useAuthStore.getState().ensureSession(); }, []);
   // 웹 화면 전용 루트(네이티브 앱은 index.native.tsx → 웹뷰 셸). 푸시 등록은 셸 안의 웹이 셸에 토큰을 받아 한다.
   usePushSetup({ enabled: true });
 

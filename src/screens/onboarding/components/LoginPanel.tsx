@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Animated, View } from 'react-native';
 
-import { colors } from '@/shared/theme/colors';
 
 // 로그인 버튼 묶음을 감싸는 반투명 패널.
 // 등장 애니메이션은 화면(LoginScreen)이 가진 progress(0→1) 하나로 로고 이동과 함께 돌린다 —
@@ -28,7 +27,7 @@ export function LoginPanel({ progress, interactive, children }: Props) {
       <View
         className="gap-3 rounded-lg px-4 pb-4 pt-4"
         // 핑크 배경 위 반투명 흰 패널(tokens onboarding.glass — 시안에서 역산한 12%).
-        style={{ backgroundColor: colors.onboarding.glass }}
+        style={{ backgroundColor: 'transparent' }}
       >
         {children}
       </View>

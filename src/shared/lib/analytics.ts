@@ -111,7 +111,7 @@ function trackOnce(key: string, name: string, params?: AnalyticsParams): void {
 // ── shop_view 진입 경로(source) ──
 // 이동 직전에 "다음에 열릴 샵은 어디서 왔는지"를 적어 두고, shop_view가 같은 샵이면 가져간다.
 // URL에 흔적을 남기지 않으려고(화면·공유 링크 불변) 모듈 메모리로 넘긴다. 30초 지나면 버린다.
-export type ShopViewSource = 'list' | 'pin' | 'push' | 'favorite' | 'notification' | 'direct';
+export type ShopViewSource = 'list' | 'pin' | 'push' | 'favorite' | 'notification' | 'direct' | 'portfolio';
 let pendingSource: { shopId: string; source: ShopViewSource; at: number } | null = null;
 const SOURCE_TTL_MS = 30_000;
 

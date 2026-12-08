@@ -1,3 +1,4 @@
+import { PORTFOLIO_CATEGORIES } from '@/shared/domain/portfolio/portfolio.types';
 import type {
   PortfolioCard,
   PortfolioFilters,
@@ -91,7 +92,7 @@ export function PortfolioSearch({
           alt="WE'RE OPEN! 네일 디자인 둘러보기"
         />
       </button>
-      {["네일", "헤어", "메이크업"].map((category) => (
+      {PORTFOLIO_CATEGORIES.map((category) => (
         <SearchSection
           key={category}
           category={category}

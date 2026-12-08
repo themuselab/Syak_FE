@@ -1,3 +1,4 @@
+import { PORTFOLIO_CATEGORIES } from '@/shared/domain/portfolio/portfolio.types';
 import { GlassNav } from '@/shared/consumer/GlassNav';
 import { AvailableSlots } from "./AvailableSlots";
 import { ShopAvatar } from "./ShopAvatar";
@@ -316,14 +317,14 @@ export function PortfolioScreen() {
                   </button>
                 ))}
                 <span className="v2-filter-divider" aria-hidden="true" />
-                {["네일", "헤어", "메이크업"].map((category) => (
+                {PORTFOLIO_CATEGORIES.map((category) => (
                   <button
                     key={category}
-                    className={`v2-chip ${filters.category === (category === "전체" ? "" : category) ? "selected" : ""}`}
+                    className={`v2-chip ${filters.category === category ? "selected" : ""}`}
                     onClick={() =>
                       setFilters((f) => ({
                         ...f,
-                        category: category === "전체" ? "" : category,
+                        category,
                       }))
                     }
                   >

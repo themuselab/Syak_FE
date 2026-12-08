@@ -35,22 +35,22 @@ export function ReviewLoginForm({ disabled }: { disabled: boolean }) {
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => { if (!busy) { setOpen(false); setPassword(''); } }}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 justify-center bg-black/50 px-5">
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
-        <View className="gap-3 rounded-lg bg-white p-5">
-          <Text className="text-body-l font-pretendard-semibold">심사용 계정 로그인</Text>
+        <View className="w-full max-w-md self-center gap-3 rounded-lg border border-white/20 bg-gray-900/95 p-5">
+          <Text className="text-body-l font-pretendard-semibold text-white">심사용 계정 로그인</Text>
           <TextInput accessibilityLabel="심사용 아이디" placeholder="아이디" value={username}
             onChangeText={setUsername} autoCapitalize="none" autoCorrect={false} maxLength={64}
-            editable={!busy} className="rounded-lg bg-white px-4 py-3 text-body-m" />
+            placeholderTextColor={colors.gray[400]} editable={!busy} className="rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-body-m text-white" />
           <TextInput accessibilityLabel="심사용 비밀번호" placeholder="비밀번호" value={password}
             onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false}
             maxLength={128} editable={!busy} onSubmitEditing={() => void submit()}
-            className="rounded-lg bg-white px-4 py-3 text-body-m" />
-          {!!error && <Text accessibilityRole="alert" className="text-label-m">{error}</Text>}
+            placeholderTextColor={colors.gray[400]} className="rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-body-m text-white" />
+          {!!error && <Text accessibilityRole="alert" className="text-label-m text-white">{error}</Text>}
           <Pressable accessibilityRole="button" disabled={busy || !username.trim() || !password}
             onPress={() => void submit()} className="items-center rounded-lg bg-white py-3">
-            <Text className="text-label-l font-pretendard-semibold">{login.isPending ? '로그인 중…' : '로그인'}</Text>
+            <Text className="text-label-l font-pretendard-semibold text-gray-900">{login.isPending ? '로그인 중…' : '로그인'}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" disabled={busy} onPress={() => { setOpen(false); setPassword(''); setError(''); }} className="items-center py-2">
-            <Text className="text-label-l">닫기</Text>
+            <Text className="text-label-l text-white">닫기</Text>
           </Pressable>
         </View>
           </ScrollView>

@@ -1,7 +1,8 @@
+import type { ReactNode } from 'react';
 import { consumerProviders, type ConsumerProvider } from './authNavigation';
 import './consumer.css';
-type Props={splash?:boolean;apple:boolean;busy?:boolean;error?:string;onProvider?:(p:ConsumerProvider)=>void;onBrowse?:()=>void;onClose?:()=>void};
-export function ConsumerAuthView({splash=false,apple,busy,error,onProvider,onBrowse,onClose}: Props) {
+type Props={splash?:boolean;apple:boolean;busy?:boolean;error?:string;onProvider?:(p:ConsumerProvider)=>void;onBrowse?:()=>void;onClose?:()=>void;footer?:ReactNode};
+export function ConsumerAuthView({splash=false,apple,busy,error,onProvider,onBrowse,onClose,footer}: Props) {
   return <section className={`consumer-auth ${splash?'is-splash':''}`} aria-label={splash?'샥 시작 화면':'로그인'}>
     {onClose&&<button className="consumer-auth-close" onClick={onClose} aria-label="로그인 닫기">×</button>}
     <div className="consumer-auth-content">
@@ -16,6 +17,7 @@ export function ConsumerAuthView({splash=false,apple,busy,error,onProvider,onBro
         </button>)}
         {error&&<p role="alert" className="consumer-auth-error">{error}</p>}
         <button className="consumer-browse" onClick={onBrowse} disabled={busy}>비회원으로 둘러보기</button>
+        {footer}
       </div>}
     </div>
   </section>;

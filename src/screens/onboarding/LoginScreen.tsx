@@ -18,6 +18,7 @@ import { useShellInfo } from '@/shell/bridgeClient';
 
 import { LoginErrorToast } from './components/LoginErrorToast';
 import { LoginPanel } from './components/LoginPanel';
+import { ReviewLoginForm } from './components/ReviewLoginForm';
 import { OnboardingBackground } from './components/OnboardingBackground';
 import { SocialLoginButton } from './components/SocialLoginButton';
 import { SyakLogo } from './components/SyakLogo';
@@ -199,6 +200,7 @@ export function LoginScreen({ intro = false, revealed = true }: Props) {
               </Text>
             </Pressable>
           )}
+          <ReviewLoginForm disabled={busy} />
         </LoginPanel>
       </View>
     </OnboardingBackground>

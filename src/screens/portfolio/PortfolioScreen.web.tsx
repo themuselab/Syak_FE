@@ -1,3 +1,4 @@
+import { GlassNav } from '@/shared/consumer/GlassNav';
 import { AvailableSlots } from "./AvailableSlots";
 import { ShopAvatar } from "./ShopAvatar";
 import { RegionOnboarding } from "./RegionOnboarding";
@@ -300,6 +301,7 @@ export function PortfolioScreen() {
                 ).map(([collection, label]) => (
                   <button
                     key={collection}
+                    data-collection={collection}
                     className={`v2-chip ${filters.collection === collection ? "selected" : ""}`}
                     onClick={() =>
                       setFilters((f) => ({
@@ -404,9 +406,9 @@ export function PortfolioScreen() {
           />
         )}
       </div>
-      <nav className="v2-nav" aria-label="주요 메뉴">
+      <GlassNav active={tab}>
         <button
-          aria-label="홈"
+          aria-label="홈" aria-pressed={tab === "home"}
           className={tab === "home" ? "selected" : ""}
           onClick={() => {
             setTab("home");
@@ -417,14 +419,14 @@ export function PortfolioScreen() {
           <V2Icon name={tab === "home" ? "home" : "home-outline"} />
         </button>
         <button
-          aria-label="검색"
+          aria-label="검색" aria-pressed={tab === "search"}
           className={tab === "search" ? "selected" : ""}
           onClick={openSearch}
         >
-          <V2Icon name="search" />
+          <V2Icon name={tab === "search" ? "search-solid" : "search"} />
         </button>
         <button
-          aria-label="예약"
+          aria-label="예약" aria-pressed={tab === "calendar"}
           className={tab === "calendar" ? "selected" : ""}
           aria-current={tab === "calendar" ? "page" : undefined}
           onClick={() => setTab("calendar")}
@@ -432,7 +434,7 @@ export function PortfolioScreen() {
           <V2Icon name={tab === "calendar" ? "calendar-solid" : "calendar"} />
         </button>
         <button
-          aria-label="마이페이지"
+          aria-label="마이페이지" aria-pressed={tab === "my"}
           className={tab === "my" ? "selected" : ""}
           aria-current={tab === "my" ? "page" : undefined}
           onClick={() => {
@@ -442,7 +444,7 @@ export function PortfolioScreen() {
         >
           <V2Icon name={tab === "my" ? "user-solid" : "user"} />
         </button>
-      </nav>
+      </GlassNav>
       {photo && access.user && (
         <PhotoDetail
           key={photo.id}

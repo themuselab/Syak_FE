@@ -16,6 +16,23 @@ export default function Root({ children }: PropsWithChildren) {
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <title>샥 · 마음에 드는 뷰티 디자인 찾기</title>
+        <meta name="description" content="네일·헤어·뷰티 디자인을 사진으로 둘러보고 샵의 가격과 예약 정보를 확인하세요." />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="샥" />
+        <meta property="og:locale" content="ko_KR" />
+        <meta property="og:title" content="샥 · 마음에 드는 뷰티 디자인 찾기" />
+        <meta property="og:description" content="네일·헤어·뷰티 디자인을 사진으로 둘러보고 샵의 가격과 예약 정보를 확인하세요." />
+        <meta property="og:image" content="https://app.themuselab.kr/og-share.png" />
+        <meta property="og:image:secure_url" content="https://app.themuselab.kr/og-share.png" />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="샥 뷰티샵 찾기" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="샥 · 마음에 드는 뷰티 디자인 찾기" />
+        <meta name="twitter:description" content="네일·헤어·뷰티 디자인을 사진으로 둘러보고 샵의 가격과 예약 정보를 확인하세요." />
+        <meta name="twitter:image" content="https://app.themuselab.kr/og-share.png" />
         <ScrollViewStyleReset />
         <link rel="preconnect" href="https://images.themuselab.kr" />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />

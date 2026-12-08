@@ -1,7 +1,6 @@
 import '../global.css';
 
 import { QueryClientProvider } from '@tanstack/react-query';
-import { useFonts } from 'expo-font';
 import { router, Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -18,8 +17,8 @@ import { markNotificationOpened } from '@/shared/domain/notification/notificatio
 import { queryClient } from '@/shared/lib/queryClient';
 import { useAuthStore } from '@/shared/domain/auth/auth.store';
 
-// 하단 탭바 없음 → 루트 스택. '/' 진입은 app/index.tsx가 splash로 보낸다.
-SplashScreen.preventAutoHideAsync();
+// 웹 루트. '/' 진입은 사진 피드로 바로 연결한다.
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function handlePushOpen(path: string) {
   track.pushOpened(path);
@@ -58,13 +57,8 @@ export default function RootLayout() {
     if (pathname) track.screen(pathname);
   }, [pathname]);
 
-  // 폰트는 백그라운드로 로드한다. 로딩 완료를 기다리느라 화면을 막지 않는다
-  // (기다리면 폰에서 네이티브 스플래시에 멈출 수 있어서). 폰트는 준비되는 대로 적용됨.
-  useFonts({
-    'Pretendard-Regular': require('../assets/fonts/Pretendard-Regular.ttf'),
-    'Pretendard-Medium': require('../assets/fonts/Pretendard-Medium.ttf'),
-    'Pretendard-SemiBold': require('../assets/fonts/Pretendard-SemiBold.ttf'),
-  });
+  // Web uses unicode-subset WOFF2 with font-display:swap in +html.
+  // Three full Korean TTFs previously competed with the photo feed for ~8 MB.
 
   useEffect(() => {
     SplashScreen.hideAsync().catch(() => {});
@@ -77,7 +71,7 @@ export default function RootLayout() {
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <QueryClientProvider client={queryClient}>
           <ShellInsets>
-            <Stack screenOptions={{ headerShown: false }} />
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#212529' } }} />
           </ShellInsets>
           <StatusBar style="auto" />
         </QueryClientProvider>

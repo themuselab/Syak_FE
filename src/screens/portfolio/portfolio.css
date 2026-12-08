@@ -9,7 +9,7 @@
   height: 100dvh;
   background: var(--v2-bg);
   color: var(--v2-text);
-  font-family: inherit;
+  font-family: var(--syak-font);
   color-scheme: dark;
   position: relative;
 }

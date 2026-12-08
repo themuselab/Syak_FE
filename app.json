@@ -2,7 +2,7 @@
   "expo": {
     "name": "syak",
     "slug": "syak",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/images/app-icon.png",
     "scheme": "syak",
@@ -41,11 +41,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "android": {
-            "image": "./assets/images/splash-icon.png",
-            "imageWidth": 76
-          }
+          "backgroundColor": "#212529",
+          "image": "./assets/images/syak-symbol-glass.png",
+          "imageWidth": 72
         }
       ],
       "expo-font",

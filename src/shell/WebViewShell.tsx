@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Linking, Platform, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, BackHandler, Image, Linking, Platform, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
@@ -76,6 +76,22 @@ export function WebViewShell({ url }: Props) {
   const canGoBackRef = useRef(false);
   const [firstLoaded, setFirstLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [webKey, setWebKey] = useState(0);
+  const healthTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const healthId = useRef('');
+  const recoveryCount = useRef(0);
+  const currentUrl = useRef(url);
+  const reload = useCallback(() => {
+    setFailed(false);
+    setFirstLoaded(false);
+    setStartUrl(currentUrl.current);
+    setWebKey(k => k + 1);
+  }, []);
+  const recover = useCallback(() => {
+    if (AppState.currentState !== 'active') return;
+    if (recoveryCount.current++ < 2) reload();
+    else setFailed(true);
+  }, [reload]);
   // 처음 열 주소. 종료 상태에서 알림을 눌러 켜졌다면 그 샵 화면으로 바로 연다.
   const [startUrl, setStartUrl] = useState<string | null>(null);
   // React Native의 URL 구현은 origin을 지원하지 않아(호출 시 예외) 정규식으로 뽑는다.
@@ -83,16 +99,47 @@ export function WebViewShell({ url }: Props) {
 
   useEffect(() => {
     let alive = true;
+    let settled = false;
+    const finish = (value: string) => {
+      if (!alive || settled) return;
+      settled = true;
+      setStartUrl(value);
+    };
+    const timeout = setTimeout(() => finish(url), 1000);
     Notifications.getLastNotificationResponseAsync()
       .then((r) => {
         const path = r ? pathFromNotificationData(r.notification.request.content.data) : null;
-        if (alive) setStartUrl(path ? `${origin}${path}` : url);
+        finish(path ? `${origin}${path}` : url);
       })
-      .catch(() => alive && setStartUrl(url));
+      .catch(() => finish(url));
     return () => {
       alive = false;
+      clearTimeout(timeout);
     };
   }, [url, origin]);
+
+  // A suspended WebView may have lost its renderer. Only reload when a live JS probe fails.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', state => {
+      if (healthTimer.current) clearTimeout(healthTimer.current);
+      healthId.current = '';
+      if (state !== 'active' || failed) return;
+      const id = `health-${Date.now()}`;
+      healthId.current = id;
+      healthTimer.current = setTimeout(recover, 5000);
+      webRef.current?.injectJavaScript(`window.ReactNativeWebView.postMessage(JSON.stringify({health:${JSON.stringify(id)}}));true;`);
+    });
+    return () => {
+      subscription.remove();
+      if (healthTimer.current) clearTimeout(healthTimer.current);
+    };
+  }, [failed, recover]);
+
+  useEffect(() => {
+    if (firstLoaded || failed) return;
+    const timer = setTimeout(() => setFailed(true), 25000);
+    return () => clearTimeout(timer);
+  }, [firstLoaded, failed, webKey]);
 
   const send = useCallback((msg: ShellMessage) => {
     webRef.current?.injectJavaScript(
@@ -164,6 +211,13 @@ export function WebViewShell({ url }: Props) {
       let envelope: ShellEnvelope;
       try {
         envelope = JSON.parse(e.nativeEvent.data);
+        const health = (envelope as unknown as { health?: string }).health;
+        if (health && health === healthId.current) {
+          if (healthTimer.current) clearTimeout(healthTimer.current);
+          healthId.current = '';
+          recoveryCount.current = 0;
+          return;
+        }
       } catch {
         return;
       }
@@ -191,7 +245,7 @@ export function WebViewShell({ url }: Props) {
   // 네이티브로 넘긴다. 웹이 브리지(openExternal)를 쓰지만, 빠뜨린 링크의 안전장치다.
   const onShouldStart = useCallback(
     (req: ShouldStartLoadRequest) => {
-      if (req.url.startsWith(origin) || req.url.startsWith('about:') || req.url.startsWith('data:')) return true;
+      if (req.url === origin || req.url.startsWith(`${origin}/`) || req.url.startsWith('about:') || req.url.startsWith('data:')) return true;
       if (Platform.OS === 'ios' && (req as { isTopFrame?: boolean }).isTopFrame === false) return true;
       Linking.openURL(req.url).catch(() => {});
       return false;
@@ -211,24 +265,19 @@ export function WebViewShell({ url }: Props) {
   const afterLoad = `(function(){var m=document.querySelector('meta[name=viewport]');
     if(m){m.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');}})(); true;`;
 
-  const reload = () => {
-    setFailed(false);
-    webRef.current?.reload();
-  };
-
   // 로드 실패 시 흰 화면만 남으면 "앱이 죽은" 것처럼 보인다. 재시도 화면을 네이티브로 띄운다
   // (심사에서도 오프라인 상태가 빈 화면이면 지적 대상이다).
   if (failed) {
     return (
-      <View className="flex-1 items-center justify-center gap-3 bg-white">
-        <Text className="text-body-l font-pretendard-medium" style={{ color: colors.text.muted }}>
+      <View className="flex-1 items-center justify-center gap-3" style={{ backgroundColor: colors.gray[900] }}>
+        <Text className="text-body-l font-pretendard-medium" style={{ color: colors.white }}>
           연결에 실패했어요
         </Text>
         <Text className="text-body-m font-pretendard" style={{ color: colors.text.subtle }}>
           네트워크를 확인하고 다시 시도해 주세요
         </Text>
         <Pressable
-          onPress={reload}
+          onPress={() => { recoveryCount.current = 0; reload(); }}
           className="mt-2 rounded-full px-5 py-2.5"
           style={{ backgroundColor: colors.primary[500] }}
         >
@@ -242,9 +291,10 @@ export function WebViewShell({ url }: Props) {
 
   return (
     // 화면 끝까지 채운다(여백은 웹이 셸이 넘겨준 insets로 직접 잡는다 — ShellInsets).
-    <View className="flex-1" style={{ backgroundColor: colors.onboarding.gradient[0] }}>
+    <View className="flex-1" style={{ backgroundColor: colors.gray[900] }}>
       {startUrl && (
         <WebView
+          key={webKey}
           ref={webRef}
           source={{ uri: startUrl }}
           injectedJavaScriptBeforeContentLoaded={beforeLoad}
@@ -254,6 +304,7 @@ export function WebViewShell({ url }: Props) {
           onOpenWindow={(ev) => Linking.openURL(ev.nativeEvent.targetUrl).catch(() => {})}
           onNavigationStateChange={(s) => {
             canGoBackRef.current = s.canGoBack;
+            if (s.url === origin || s.url.startsWith(`${origin}/`)) currentUrl.current = s.url;
           }}
           // 로그인 쿠키(syak_access/syak_refresh)가 웹뷰 안에 저장되고 앱 재실행 후에도 유지된다.
           sharedCookiesEnabled
@@ -269,7 +320,9 @@ export function WebViewShell({ url }: Props) {
           textZoom={100}
           setSupportMultipleWindows={false}
           contentInsetAdjustmentBehavior="never"
-          style={{ backgroundColor: 'transparent' }}
+          style={{ backgroundColor: colors.gray[900] }}
+          onContentProcessDidTerminate={recover}
+          onRenderProcessGone={recover}
           onLoadEnd={() => setFirstLoaded(true)}
           onError={() => setFailed(true)}
           onHttpError={({ nativeEvent }) => {
@@ -277,12 +330,13 @@ export function WebViewShell({ url }: Props) {
           }}
         />
       )}
-      {/* 첫 로드 동안: 웹 스플래시와 같은 분홍 배경이라 넘어갈 때 튀지 않는다 */}
+      {/* 웹과 같은 브랜드 배경. 네트워크 오류는 제한 시간 후 재시도로 전환한다. */}
       {!firstLoaded && (
         <View
           className="absolute inset-0 items-center justify-center"
-          style={{ backgroundColor: colors.onboarding.gradient[0] }}
+          style={{ backgroundColor: colors.gray[900] }}
         >
+          <Image source={require('../../assets/images/syak-symbol-glass.png')} style={{ width: 72, height: 72, marginBottom: 24 }} resizeMode="contain" />
           <ActivityIndicator color={colors.white} />
         </View>
       )}

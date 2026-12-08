@@ -12,7 +12,7 @@ import { WebViewShell } from './WebViewShell';
 // 되돌리려면 package.json main을 expo-router/entry로, autolinking 제외 목록을 비우면 된다.
 const DEFAULT_URL = 'https://app.themuselab.kr';
 
-SplashScreen.preventAutoHideAsync();
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // 소셜 로그인 SDK 초기화(1회). 키가 없으면 통과(로그인 시 "준비 중" 안내).
 function initSocialSdks() {

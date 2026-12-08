@@ -11,12 +11,17 @@ const gtagBootstrap = `window.dataLayer=window.dataLayer||[];function gtag(){dat
 
 export default function Root({ children }: PropsWithChildren) {
   return (
-    <html lang="en">
+    <html lang="ko">
       <head>
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
         <ScrollViewStyleReset />
+        <link rel="preconnect" href="https://images.themuselab.kr" />
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+        <link rel="preconnect" href="https://api.themuselab.kr" crossOrigin="use-credentials" />
+        <style dangerouslySetInnerHTML={{ __html: "html,body,#root{background:#212529;color:#f8f9fa}" }} />
         {/* GA4 (gtag) — docs/analytics.md */}
         <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} />
         <script dangerouslySetInnerHTML={{ __html: gtagBootstrap }} />

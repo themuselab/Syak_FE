@@ -1,3 +1,4 @@
+import { ServiceFooter } from "@/shared/consumer/ServiceFooter";
 import { PORTFOLIO_CATEGORIES } from '@/shared/domain/portfolio/portfolio.types';
 import { GlassNav } from '@/shared/consumer/GlassNav';
 import { AvailableSlots } from "./AvailableSlots";
@@ -416,6 +417,7 @@ export function PortfolioScreen() {
             onNotifications={() => router.push("/notifications")}
           />
         )}
+        {(tab === "my" || ((tab === "home" || tab === "search") && !feed.loading && !feed.hasMore)) && <ServiceFooter />}
       </div>
       <GlassNav active={tab}>
         <button

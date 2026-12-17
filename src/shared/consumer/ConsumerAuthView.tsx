@@ -1,3 +1,4 @@
+import { ServiceFooter } from './ServiceFooter';
 import type { ReactNode } from 'react';
 import { consumerProviders, type ConsumerProvider } from './authNavigation';
 import './consumer.css';
@@ -17,6 +18,7 @@ export function ConsumerAuthView({splash=false,apple,busy,error,onProvider,onBro
         </button>)}
         {error&&<p role="alert" className="consumer-auth-error">{error}</p>}
         <button className="consumer-browse" onClick={onBrowse} disabled={busy}>비회원으로 둘러보기</button>
+        <ServiceFooter compact />
         {footer}
       </div>}
     </div>

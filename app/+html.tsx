@@ -23,16 +23,16 @@ export default function Root({ children }: PropsWithChildren) {
         <meta property="og:locale" content="ko_KR" />
         <meta property="og:title" content="샥 · 마음에 드는 뷰티 디자인 찾기" />
         <meta property="og:description" content="네일·헤어·뷰티 디자인을 사진으로 둘러보고 샵의 가격과 예약 정보를 확인하세요." />
-        <meta property="og:image" content="https://app.themuselab.kr/og-share.png" />
-        <meta property="og:image:secure_url" content="https://app.themuselab.kr/og-share.png" />
+        <meta property="og:image" content="https://app.themuselab.kr/og-syak-v2.png" />
+        <meta property="og:image:secure_url" content="https://app.themuselab.kr/og-syak-v2.png" />
         <meta property="og:image:type" content="image/png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="샥 뷰티샵 찾기" />
+        <meta property="og:image:alt" content="샥 · 내 주변 뷰티 할인 · 빈자리 정보" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="샥 · 마음에 드는 뷰티 디자인 찾기" />
         <meta name="twitter:description" content="네일·헤어·뷰티 디자인을 사진으로 둘러보고 샵의 가격과 예약 정보를 확인하세요." />
-        <meta name="twitter:image" content="https://app.themuselab.kr/og-share.png" />
+        <meta name="twitter:image" content="https://app.themuselab.kr/og-syak-v2.png" />
         <ScrollViewStyleReset />
         <link rel="preconnect" href="https://images.themuselab.kr" />
         <script dangerouslySetInnerHTML={{__html: `(function(){

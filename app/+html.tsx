@@ -35,6 +35,39 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="twitter:image" content="https://app.themuselab.kr/og-share.png" />
         <ScrollViewStyleReset />
         <link rel="preconnect" href="https://images.themuselab.kr" />
+        <script dangerouslySetInnerHTML={{__html: `(function(){
+  try {
+    if(!['www.themuselab.kr','app.themuselab.kr','themuselab.kr'].includes(location.hostname) ||
+       !['/','/v2','/v2/','/home'].includes(location.pathname))return;
+    const params=new URLSearchParams(location.search);
+    if(['code','shop','photo','view','state','token'].some(k=>params.has(k)))return;
+    const web=location.hostname!=='app.themuselab.kr';
+    const region=(web?params.get('gu'):null)??localStorage.getItem('syak.portfolio.region.v1')??'';
+    const category=web?params.get('cat')||'':'';
+    const interests=JSON.parse(localStorage.getItem('syak.portfolio.interests')||'[]')
+      .filter(v=>['네일','헤어','반영구'].includes(v)).slice(0,3).join(',');
+    const q=new URLSearchParams({category,region,search:'',sort:'recommend',interests,limit:'24'});
+    const anchor=localStorage.getItem('syak.portfolio.anchor');
+    if(!region&&anchor)q.set('anchorShop',anchor);
+    const url='https://api.themuselab.kr/api/v1/portfolios?'+q;
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),8000);
+    const page=fetch(url,{credentials:'include',signal:controller.signal,priority:'high'})
+      .then(r=>r.ok?r.json():null).then(data=>{
+        if(!data||!Array.isArray(data.items))return null;
+        const count=navigator.connection?.saveData?2:innerWidth<700?6:10;
+        for(const card of data.items.slice(0,count)){
+          if(!card.thumbnailUrl?.startsWith('https://images.themuselab.kr/'))continue;
+          const image=new Image();
+          image.fetchPriority='high';
+          image.src=card.thumbnailUrl;
+        }
+        return data;
+      }).catch(()=>null).finally(()=>clearTimeout(timer));
+    window.__syakFeed={url,page};
+    setTimeout(()=>{delete window.__syakFeed},10000);
+  }catch{}
+})();`}} />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
         <link rel="preconnect" href="https://api.themuselab.kr" crossOrigin="use-credentials" />

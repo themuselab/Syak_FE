@@ -146,14 +146,11 @@ export function PortfolioScreen() {
   const access=useDetailAccess();
   const insets = useSafeAreaInsets();
   const userId = useAuthStore((state) => state.user?.id);
-  const [filters, setFilters] = useState<PortfolioFilters>(initial);
+  const [filters, setFilters] = useState<PortfolioFilters>(() => ({...initial,region:readPortfolioRegion()??''}));
   const [tab, setTab] = useState<"home" | "search" | "calendar" | "my">("home");
   const [draft, setDraft] = useState("");
   const [regionOpen, setRegionOpen] = useState(false);
-  useEffect(() => {
-    const saved = readPortfolioRegion();
-    if (saved !== null) setFilters((f) => ({ ...f, region: saved }));
-  }, []);
+
   const [sortOpen, setSortOpen] = useState(false);
   const [photo, setPhoto] = useState<PortfolioCard | null>(null);
   const { status: authStatus, openDetail } = access;

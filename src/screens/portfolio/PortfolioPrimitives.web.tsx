@@ -28,9 +28,11 @@ export function V2Icon({ name }: { name: V2IconName }) {
   );
 }
 export function PortfolioTile({
+  priority=false,
   card,
   onSelect,
 }: {
+  priority?:boolean;
   card: PortfolioCard;
   onSelect: (card: PortfolioCard) => void;
 }) {
@@ -49,7 +51,7 @@ export function PortfolioTile({
           style={{ aspectRatio: ratio }}
           src={portfolioImageUrl(card.thumbnailUrl || card.imageUrl)}
           alt={`${card.shopName}의 ${card.category} 디자인`}
-          loading="eager"
+          loading="eager" fetchPriority={priority?"high":"low"}
           decoding="async"
           onError={() => setFailed(true)}
         />
@@ -197,7 +199,7 @@ export function PortfolioGrid({
                   height: item.height,
                 }}
               >
-                <PortfolioTile card={item.card} onSelect={onSelect} />
+                <PortfolioTile priority={item.top+offset<layout.bottom-imageOverscan()} card={item.card} onSelect={onSelect} />
               </div>
             ))}
           </div>
@@ -222,11 +224,14 @@ export function LoadMore({
   const target = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!target.current || !hasMore || loading || error) return;
+    let root=target.current.parentElement;
+    while(root && !/(auto|scroll)/.test(getComputedStyle(root).overflowY))root=root.parentElement;
+    const ahead=Math.min(1800,Math.max(700,(root?.clientHeight||innerHeight)*1.6));
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) onMore();
       },
-      { rootMargin: "1000px" },
+      { root, rootMargin: `0px 0px ${ahead}px 0px` },
     );
     observer.observe(target.current);
     return () => observer.disconnect();

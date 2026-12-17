@@ -122,7 +122,7 @@ function PhotoDetail({
           <LoadMore
             {...related}
             onMore={related.loadMore}
-            onRetry={related.refresh}
+            onRetry={related.retry}
           />
           <a
             className="v2-source"
@@ -391,7 +391,7 @@ export function PortfolioScreen() {
               <LoadMore
                 {...feed}
                 onMore={feed.loadMore}
-                onRetry={feed.refresh}
+                onRetry={feed.retry}
               />
             </>
           ))}

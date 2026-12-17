@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PortfolioCard } from "@/shared/domain/portfolio/portfolio.types";
 import { portfolioImageUrl } from "@/shared/domain/portfolio/usePortfolioFeed";
-import { imageOverscan } from '@/shared/consumer/imagePolicy';
+import { imageOverscan } from "@/shared/consumer/imagePolicy";
 export type V2IconName =
   | "home-outline"
   | "user-solid"
@@ -28,11 +28,11 @@ export function V2Icon({ name }: { name: V2IconName }) {
   );
 }
 export function PortfolioTile({
-  priority=false,
+  priority = false,
   card,
   onSelect,
 }: {
-  priority?:boolean;
+  priority?: boolean;
   card: PortfolioCard;
   onSelect: (card: PortfolioCard) => void;
 }) {
@@ -51,7 +51,8 @@ export function PortfolioTile({
           style={{ aspectRatio: ratio }}
           src={portfolioImageUrl(card.thumbnailUrl || card.imageUrl)}
           alt={`${card.shopName}의 ${card.category} 디자인`}
-          loading="eager" fetchPriority={priority?"high":"low"}
+          loading="eager"
+          fetchPriority={priority ? "high" : "low"}
           decoding="async"
           onError={() => setFailed(true)}
         />
@@ -69,10 +70,30 @@ export function PortfolioTile({
             {card.shopMinPrice.toLocaleString("ko-KR")}원부터
           </strong>
         )}
-        <span className="v2-caption">{card.matchTime && '수집 '+card.matchTime+' · '}{card.shopName}</span>
+        <span className="v2-caption">
+          {card.matchTime && "수집 " + card.matchTime + " · "}
+          {card.shopName}
+        </span>
       </span>
     </button>
   );
+}
+// Column rows are sorted and never overlap. Skip everything above the window.
+function visibleRows<T extends { top: number; height?: number }>(
+  rows: T[],
+  range: { top: number; bottom: number },
+  height = 0,
+) {
+  let lo = 0,
+    hi = rows.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (rows[mid].top + (rows[mid].height ?? height) < range.top) lo = mid + 1;
+    else hi = mid;
+  }
+  let end = lo;
+  while (end < rows.length && rows[end].top <= range.bottom) end++;
+  return rows.slice(lo, end);
 }
 export function PortfolioGrid({
   items,
@@ -85,126 +106,143 @@ export function PortfolioGrid({
   const [layout, setLayout] = useState({
     count: 2,
     width: 0,
+    columnGap: 0,
     gap: 16,
     stagger: 128,
     descriptions: true,
-    top: 0,
-    bottom: 900,
   });
+  const [range, setRange] = useState({ top: 0, bottom: 900 });
   useLayoutEffect(() => {
     const element = grid.current;
     if (!element) return;
+    let parent = element.parentElement;
+    while (parent && !/(auto|scroll)/.test(getComputedStyle(parent).overflowY))
+      parent = parent.parentElement;
+    const scroller = parent ?? window;
     let frame = 0;
-    const measure = () => {
+    let lastTop = NaN,
+      lastBottom = NaN;
+    function updateRange() {
       frame = 0;
+      if (!element) return;
+      const y =
+        (parent?.getBoundingClientRect().top ?? 0) -
+        element.getBoundingClientRect().top;
+      const pad = imageOverscan();
+      // Move the window in chunks; keep overscan even at a chunk boundary.
+      const top = Math.floor((y - pad) / 192) * 192;
+      const bottom =
+        Math.ceil((y + (parent?.clientHeight ?? innerHeight) + pad) / 192) *
+        192;
+      if (top === lastTop && bottom === lastBottom) return;
+      lastTop = top;
+      lastBottom = bottom;
+      setRange({ top, bottom });
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(updateRange);
+    }
+    const measure = () => {
       const column = element.querySelector<HTMLElement>(".v2-column");
       if (!column) return;
-      let parent = element.parentElement;
-      while (
-        parent &&
-        !/(auto|scroll)/.test(getComputedStyle(parent).overflowY)
-      )
-        parent = parent.parentElement;
-      const viewport = parent?.getBoundingClientRect() ?? {
-        top: 0,
-        bottom: innerHeight,
-      };
-      const bounds = element.getBoundingClientRect();
-      const style = getComputedStyle(column);
-      const second = element.children[1] as HTMLElement | undefined;
+      const css = getComputedStyle(element);
+      const count = Number(css.getPropertyValue("--v2-columns")) || 2;
+      const columnGap = parseFloat(css.columnGap) || 0;
+      const width =
+        (element.clientWidth -
+          parseFloat(css.paddingLeft) -
+          parseFloat(css.paddingRight) -
+          (count - 1) * columnGap) /
+        count;
+      const second = element.children[1];
       const next = {
-        count:
-          Number(getComputedStyle(element).getPropertyValue("--v2-columns")) ||
-          2,
-        width: column.getBoundingClientRect().width,
-        gap: parseFloat(style.rowGap) || 0,
+        count,
+        width,
+        columnGap,
+        gap: parseFloat(getComputedStyle(column).rowGap) || 0,
         stagger: second
           ? parseFloat(getComputedStyle(second).paddingTop) || 0
           : 0,
         descriptions: !element.closest(".v2-detail"),
-        top: viewport.top - bounds.top - imageOverscan(),
-        bottom: viewport.bottom - bounds.top + imageOverscan(),
       };
-      setLayout((previous) =>
+      setLayout((prev) =>
         Object.keys(next).every(
-          (key) =>
-            previous[key as keyof typeof next] ===
-            next[key as keyof typeof next],
+          (k) => prev[k as keyof typeof next] === next[k as keyof typeof next],
         )
-          ? previous
+          ? prev
           : next,
       );
+      updateRange();
     };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
-    };
-    const observer = new ResizeObserver(schedule);
+    const observer = new ResizeObserver(measure);
     observer.observe(element);
-    document.addEventListener("scroll", schedule, true);
-    window.addEventListener("resize", schedule);
+    if (parent) observer.observe(parent);
+    scroller.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", measure);
     measure();
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
-      document.removeEventListener("scroll", schedule, true);
-      window.removeEventListener("resize", schedule);
+      scroller.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", measure);
     };
-  }, []);
+  }, [layout.count]);
+  const { columns } = useMemo(() => {
+    const columns = Array.from({ length: layout.count }, (_, index) => ({
+      height: index % 2 ? layout.stagger : 0,
+      tiles: [] as { card: PortfolioCard; top: number; height: number }[],
+    }));
+    for (let index = 0; index < items.length && layout.width > 0; index++) {
+      const card = items[index];
+      const column = columns[index % columns.length];
+      const lines =
+        1 + Number(!!card.treatmentName) + Number(card.shopMinPrice != null);
+      const description = layout.descriptions
+        ? 6 +
+          16 +
+          (card.treatmentName ? 18 : 0) +
+          (card.shopMinPrice != null ? 20 : 0) +
+          (lines - 1) * 2
+        : 0;
+      const size =
+        layout.width / (175.5 / 225) + description;
+      column.tiles.push({ card, top: column.height, height: size });
+      column.height += size + layout.gap;
+    }
+    return { columns };
+  }, [items, layout]);
   return (
-    <div className="v2-grid" ref={grid}>
-      {Array.from({ length: layout.count }, (_, column) => {
-        let height = 0;
-        const visible: { card: PortfolioCard; top: number; height: number }[] =
-          [];
-        const offset = column % 2 ? layout.stagger : 0;
-        for (let index = column; index < items.length; index += layout.count) {
-          const card = items[index];
-          const lines =
-            1 +
-            Number(!!card.treatmentName) +
-            Number(card.shopMinPrice != null);
-          const description = layout.descriptions
-            ? 6 +
-              16 +
-              (card.treatmentName ? 18 : 0) +
-              (card.shopMinPrice != null ? 20 : 0) +
-              (lines - 1) * 2
-            : 0;
-          const size = layout.width / (175.5 / 225) + description;
-          if (
-            height + offset + size >= layout.top &&
-            height + offset <= layout.bottom
-          )
-            visible.push({ card, top: height, height: size });
-          height += size + layout.gap;
-        }
-        return (
-          <div
-            className="v2-column"
-            key={column}
-            style={{
-              position: "relative",
-              height: Math.max(0, height - layout.gap),
-              flexShrink: 0,
-            }}
-          >
-            {visible.map((item) => (
-              <div
-                key={item.card.id}
-                style={{
-                  position: "absolute",
-                  top: item.top + offset,
-                  left: 0,
-                  right: 0,
-                  height: item.height,
-                }}
-              >
-                <PortfolioTile priority={item.top+offset<layout.bottom-imageOverscan()} card={item.card} onSelect={onSelect} />
-              </div>
-            ))}
-          </div>
-        );
-      })}
+    <div className="v2-grid" ref={grid} style={{ overflowAnchor: "none" }}>
+      {columns.map(({ height, tiles }, column) => (
+        <div
+          className="v2-column"
+          key={column}
+          style={{
+            position: "relative",
+            height: Math.max(0, height - layout.gap),
+            flexShrink: 0,
+          }}
+        >
+          {visibleRows(tiles, range).map((item) => (
+            <div
+              key={item.card.id}
+              style={{
+                position: "absolute",
+                top: item.top,
+                left: 0,
+                right: 0,
+                height: item.height,
+              }}
+            >
+              <PortfolioTile
+                card={item.card}
+                onSelect={onSelect}
+                priority={item.top < range.bottom - imageOverscan()}
+              />
+            </div>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }
@@ -224,9 +262,13 @@ export function LoadMore({
   const target = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!target.current || !hasMore || loading || error) return;
-    let root=target.current.parentElement;
-    while(root && !/(auto|scroll)/.test(getComputedStyle(root).overflowY))root=root.parentElement;
-    const ahead=Math.min(1800,Math.max(700,(root?.clientHeight||innerHeight)*1.6));
+    let root = target.current.parentElement;
+    while (root && !/(auto|scroll)/.test(getComputedStyle(root).overflowY))
+      root = root.parentElement;
+    const ahead = Math.min(
+      1800,
+      Math.max(700, (root?.clientHeight || innerHeight) * 1.6),
+    );
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) onMore();

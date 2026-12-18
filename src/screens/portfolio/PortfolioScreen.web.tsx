@@ -184,13 +184,22 @@ export function PortfolioScreen() {
   };
   const refreshRef = useRef(feed.refresh);
   refreshRef.current = feed.refresh;
+  // The initial feed already includes session cookies. Only refresh for later account changes.
+  const restoring = useAuthStore(state => state.status === 'loading');
+  const initialSession = useRef(true);
   const previousUserId = useRef(userId);
   useEffect(() => {
+    if (restoring) return;
+    if (initialSession.current) {
+      initialSession.current = false;
+      previousUserId.current = userId;
+      return;
+    }
     if (previousUserId.current !== userId) {
       previousUserId.current = userId;
       refreshRef.current();
     }
-  }, [userId]);
+  }, [userId, restoring]);
   useEffect(() => {
     const timer = setTimeout(
       () => setFilters((f) => ({ ...f, search: draft })),

@@ -1,6 +1,7 @@
+import { createResumeProbe } from './resumeProbe';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, BackHandler, Image, Linking, Platform, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
@@ -77,8 +78,7 @@ export function WebViewShell({ url }: Props) {
   const [firstLoaded, setFirstLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [webKey, setWebKey] = useState(0);
-  const healthTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const healthId = useRef('');
+  const loadingDocument = useRef(true);
   const recoveryCount = useRef(0);
   const currentUrl = useRef(url);
   const reload = useCallback(() => {
@@ -119,21 +119,17 @@ export function WebViewShell({ url }: Props) {
   }, [url, origin]);
 
   // A suspended WebView may have lost its renderer. Only reload when a live JS probe fails.
+  const probe = useMemo(() => createResumeProbe(
+    () => firstLoaded && !failed && !loadingDocument.current ? webRef.current : null,
+    recover,
+  ), [firstLoaded, failed, recover]);
   useEffect(() => {
-    const subscription = AppState.addEventListener('change', state => {
-      if (healthTimer.current) clearTimeout(healthTimer.current);
-      healthId.current = '';
-      if (state !== 'active' || failed) return;
-      const id = `health-${Date.now()}`;
-      healthId.current = id;
-      healthTimer.current = setTimeout(recover, 5000);
-      webRef.current?.injectJavaScript(`window.ReactNativeWebView.postMessage(JSON.stringify({health:${JSON.stringify(id)}}));true;`);
-    });
+    const subscription = AppState.addEventListener('change', probe.change);
     return () => {
       subscription.remove();
-      if (healthTimer.current) clearTimeout(healthTimer.current);
+      probe.cancel();
     };
-  }, [failed, recover]);
+  }, [probe]);
 
   useEffect(() => {
     if (firstLoaded || failed) return;
@@ -212,9 +208,7 @@ export function WebViewShell({ url }: Props) {
       try {
         envelope = JSON.parse(e.nativeEvent.data);
         const health = (envelope as unknown as { health?: string }).health;
-        if (health && health === healthId.current) {
-          if (healthTimer.current) clearTimeout(healthTimer.current);
-          healthId.current = '';
+        if (health && probe.acknowledge(health)) {
           recoveryCount.current = 0;
           return;
         }
@@ -238,7 +232,7 @@ export function WebViewShell({ url }: Props) {
         });
       }
     },
-    [send, onBackHandled],
+    [send, onBackHandled, probe],
   );
 
   // 우리 사이트가 아닌 주소로 이동하려 하면(네이버 예약·인스타·전화 등) 웹뷰 안에서 열지 않고
@@ -323,7 +317,8 @@ export function WebViewShell({ url }: Props) {
           style={{ backgroundColor: colors.gray[900] }}
           onContentProcessDidTerminate={recover}
           onRenderProcessGone={recover}
-          onLoadEnd={() => setFirstLoaded(true)}
+          onLoadStart={() => { loadingDocument.current = true; probe.cancel(); }}
+          onLoadEnd={() => { loadingDocument.current = false; probe.cancel(); setFirstLoaded(true); }}
           onError={() => setFailed(true)}
           onHttpError={({ nativeEvent }) => {
             if (nativeEvent.statusCode >= 500) setFailed(true);

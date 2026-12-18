@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PortfolioCard } from "@/shared/domain/portfolio/portfolio.types";
 import { portfolioImageUrl } from "@/shared/domain/portfolio/usePortfolioFeed";
 import { imageOverscan } from "@/shared/consumer/imagePolicy";
@@ -27,7 +27,7 @@ export function V2Icon({ name }: { name: V2IconName }) {
     />
   );
 }
-export function PortfolioTile({
+export const PortfolioTile = memo(function PortfolioTile({
   priority = false,
   card,
   onSelect,
@@ -77,7 +77,7 @@ export function PortfolioTile({
       </span>
     </button>
   );
-}
+});
 // Column rows are sorted and never overlap. Skip everything above the window.
 function visibleRows<T extends { top: number; height?: number }>(
   rows: T[],
@@ -134,10 +134,13 @@ export function PortfolioGrid({
       const bottom =
         Math.ceil((y + (parent?.clientHeight ?? innerHeight) + pad) / 192) *
         192;
-      if (top === lastTop && bottom === lastBottom) return;
-      lastTop = top;
-      lastBottom = bottom;
-      setRange({ top, bottom });
+      // Keep recently visible rows across short reversals, with a bounded buffer.
+      const extra = pad < 400 ? 96 : 384;
+      if (top >= lastTop && bottom <= lastBottom &&
+          lastBottom - lastTop <= bottom - top + 2 * extra) return;
+      lastTop = top - extra;
+      lastBottom = bottom + extra;
+      setRange({ top: lastTop, bottom: lastBottom });
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(updateRange);

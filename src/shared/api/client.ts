@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from './fetchWithTimeout';
 import { track } from '@/shared/lib/analytics';
 import { API_URL } from '@/shared/lib/env';
 import { ApiError, ErrorCode, type ApiErrorBody } from '@/shared/api/errors';
@@ -70,35 +71,6 @@ export async function apiFetch<T>(
 
   track('api_error', { stage: path.split('?')[0].split('/').filter(Boolean)[0] ?? 'api', status_code: res.status, error_code: errorBody.code });
   throw new ApiError(res.status, errorBody);
-}
-
-// fetch는 서버에 닿지 못하면 TypeError를 던진다. 그대로 두면 호출부에서 "알 수 없는 오류"가 되어
-// 오프라인·DNS 실패·cleartext 차단이 서버 에러와 구분되지 않는다 → ApiError(code)로 정규화.
-async function fetchWithTimeout(
-  url: string,
-  init: RequestInit,
-  timeoutMs: number,
-): Promise<Response> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(url, { ...init, signal: controller.signal });
-  } catch (e) {
-    track('api_error', { stage: 'network', error_code: controller.signal.aborted ? 'timeout' : 'network_error' });
-    if (controller.signal.aborted) {
-      throw new ApiError(0, {
-        code: ErrorCode.TIMEOUT,
-        message: '응답이 지연되고 있어요. 잠시 후 다시 시도해 주세요',
-      });
-    }
-    throw new ApiError(0, {
-      code: ErrorCode.NETWORK_ERROR,
-      message: '네트워크에 연결할 수 없어요',
-      details: { cause: e instanceof Error ? e.message : String(e) },
-    });
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 async function parseBody<T>(res: Response): Promise<T> {

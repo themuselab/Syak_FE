@@ -8,6 +8,7 @@ Pod::Spec.new do |s|
   s.platform = :ios, '15.1'
   s.source = { :git => 'https://github.com/themuselab/Syak_FE.git', :tag => s.version.to_s }
   s.source_files = 'SyakAdFitManager.m'
+  s.frameworks = 'AppTrackingTransparency'
   s.dependency 'React-Core'
   s.dependency 'AdFitSDK'
 end

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Platform, Text, View, requireNativeComponent, useWindowDimensions, type ViewProps } from 'react-native';
+import { AppState, Platform, Text, View, requireNativeComponent, useWindowDimensions, type ViewProps } from 'react-native';
 
 const Banner = Platform.OS === 'ios' ? requireNativeComponent<ViewProps & {
   onResult: (event: { nativeEvent: { filled: boolean } }) => void;
@@ -10,8 +10,14 @@ export function SearchAd({ top }: { top: number }) {
   const [state, setState] = useState<'loading' | 'filled' | 'guide'>('loading');
   useEffect(() => {
     if (state !== 'loading') return;
-    const timer = setTimeout(() => setState('guide'), 3500);
-    return () => clearTimeout(timer);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const arm = (status: string) => {
+      clearTimeout(timer);
+      if (status === 'active') timer = setTimeout(() => setState('guide'), 3500);
+    };
+    arm(AppState.currentState);
+    const subscription = AppState.addEventListener('change', arm);
+    return () => { clearTimeout(timer); subscription.remove(); };
   }, [state]);
   if (!Banner || width < 320) return null;
   return (

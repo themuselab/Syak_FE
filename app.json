@@ -16,6 +16,7 @@
       },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
+        "NSUserTrackingUsageDescription": "카카오 애드핏이 다른 앱과 웹사이트에서의 활동을 바탕으로 관심사에 맞는 광고를 보여주고 광고 효과를 측정할 수 있도록 허용해 주세요. 허용하지 않아도 검색과 예약을 이용할 수 있어요.",
         "NSLocationWhenInUseUsageDescription": "현재 위치를 기준으로 주변 뷰티샵을 지도에 표시하고 가까운 순으로 정렬하기 위해 사용됩니다. 예를 들어, 지금 계신 위치 근처에서 예약 가능한 네일·헤어·왁싱샵을 찾아 보여드립니다."
       }
     },

@@ -87,6 +87,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? './google-services.json',
     },
     plugins: [
+      './plugins/syak-adfit/index.js',
       ...(config.plugins ?? []),
       ...buildPropsPlugin,
       ...kakaoPlugin,

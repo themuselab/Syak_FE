@@ -246,3 +246,27 @@ body:has(.portfolio-v2) {
 /* Predictable text heights keep virtual rows stable during image decoding. */
 .v2-grid .v2-treatment { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .v2-grid .v2-price { white-space: nowrap; }
+
+.v2-search-landing .search-ad-slot {flex:0 0 100%; min-width:0; margin-bottom:16px}
+
+.syak-search-guide {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  word-break: keep-all;
+  gap: 6px;
+  box-sizing: border-box;
+  padding: 12px 20px;
+  width: 100%;
+  max-width: 728px;
+  margin: auto;
+  border-radius: 14px;
+  background: var(--syak-panel);
+  color: #ced4da;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.syak-search-guide strong { color: #fff; font-size: 16px; }
+.syak-search-guide a { color: #ffaac5; }

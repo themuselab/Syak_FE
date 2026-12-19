@@ -1,8 +1,9 @@
+import { SearchAd } from './SearchAd';
 import { createResumeProbe } from './resumeProbe';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, BackHandler, Image, Linking, Platform, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, AppState, BackHandler, Image, Linking, Platform, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
@@ -75,13 +76,16 @@ export function WebViewShell({ url }: Props) {
   const insets = useSafeAreaInsets();
   const webRef = useRef<WebView>(null);
   const canGoBackRef = useRef(false);
+  const [searchAd, setSearchAd] = useState(false);
   const [firstLoaded, setFirstLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [webKey, setWebKey] = useState(0);
   const loadingDocument = useRef(true);
   const recoveryCount = useRef(0);
   const currentUrl = useRef(url);
+  const socialLoginPending = useRef(false);
   const reload = useCallback(() => {
+    loadingDocument.current = true;
     setFailed(false);
     setFirstLoaded(false);
     setStartUrl(currentUrl.current);
@@ -120,7 +124,7 @@ export function WebViewShell({ url }: Props) {
 
   // A suspended WebView may have lost its renderer. Only reload when a live JS probe fails.
   const probe = useMemo(() => createResumeProbe(
-    () => firstLoaded && !failed && !loadingDocument.current ? webRef.current : null,
+    () => firstLoaded && !failed && !loadingDocument.current && !socialLoginPending.current ? webRef.current : null,
     recover,
   ), [firstLoaded, failed, recover]);
   useEffect(() => {
@@ -133,8 +137,18 @@ export function WebViewShell({ url }: Props) {
 
   useEffect(() => {
     if (firstLoaded || failed) return;
-    const timer = setTimeout(() => setFailed(true), 25000);
-    return () => clearTimeout(timer);
+    // Suspended apps cannot load a page; do not turn background time into a load failure.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const arm = (state: string) => {
+      if (timer) clearTimeout(timer);
+      if (state === 'active') timer = setTimeout(() => setFailed(true), 25000);
+    };
+    arm(AppState.currentState);
+    const subscription = AppState.addEventListener('change', arm);
+    return () => {
+      if (timer) clearTimeout(timer);
+      subscription.remove();
+    };
   }, [firstLoaded, failed, webKey]);
 
   const send = useCallback((msg: ShellMessage) => {
@@ -207,6 +221,11 @@ export function WebViewShell({ url }: Props) {
       let envelope: ShellEnvelope;
       try {
         envelope = JSON.parse(e.nativeEvent.data);
+        const ad = (envelope as unknown as { syakSearchAd?: boolean })?.syakSearchAd;
+        if (typeof ad === 'boolean') {
+          if (e.nativeEvent.url.startsWith(origin + '/')) setSearchAd(ad);
+          return;
+        }
         const health = (envelope as unknown as { health?: string }).health;
         if (health && probe.acknowledge(health)) {
           recoveryCount.current = 0;
@@ -219,6 +238,11 @@ export function WebViewShell({ url }: Props) {
       if (envelope.request.type === 'backHandled') {
         onBackHandled(envelope.request.id, envelope.request.exit);
       }
+      const isSocialLogin = envelope.request.type === 'socialLogin';
+      if (isSocialLogin) {
+        socialLoginPending.current = true;
+        probe.cancel();
+      }
       try {
         const data = await handle(envelope.request);
         send({ kind: 'response', id: envelope.id, ok: true, data: data ?? null });
@@ -230,15 +254,22 @@ export function WebViewShell({ url }: Props) {
           ok: false,
           error: { kind, message: err instanceof Error ? err.message : String(err) },
         });
+      } finally {
+        if (isSocialLogin) socialLoginPending.current = false;
       }
     },
-    [send, onBackHandled, probe],
+    [send, onBackHandled, probe, origin],
   );
 
   // 우리 사이트가 아닌 주소로 이동하려 하면(네이버 예약·인스타·전화 등) 웹뷰 안에서 열지 않고
   // 네이티브로 넘긴다. 웹이 브리지(openExternal)를 쓰지만, 빠뜨린 링크의 안전장치다.
+  const [ownerUrl, setOwnerUrl] = useState("");
   const onShouldStart = useCallback(
     (req: ShouldStartLoadRequest) => {
+      if (['https://owner.themuselab.kr/dashboard','https://owner.themuselab.kr/dashboard?mode=member'].includes(req.url) && req.isTopFrame !== false) {
+        setOwnerUrl(req.url);
+        return false;
+      }
       if (req.url === origin || req.url.startsWith(`${origin}/`) || req.url.startsWith('about:') || req.url.startsWith('data:')) return true;
       if (Platform.OS === 'ios' && (req as { isTopFrame?: boolean }).isTopFrame === false) return true;
       Linking.openURL(req.url).catch(() => {});
@@ -254,7 +285,7 @@ export function WebViewShell({ url }: Props) {
     version: Constants.expoConfig?.version ?? '0',
     insets: { top: insets.top, bottom: insets.bottom, left: insets.left, right: insets.right },
   };
-  const beforeLoad = `window.__SYAK_SHELL__ = ${JSON.stringify(info)}; true;`;
+  const beforeLoad = `window.__SYAK_ADFIT__ = ${Platform.OS === 'ios'}; window.__SYAK_SHELL__ = ${JSON.stringify(info)}; true;`;
   // 앱처럼: 페이지 확대(핀치 줌) 끄기. 지도 확대는 지도가 직접 처리한다.
   const afterLoad = `(function(){var m=document.querySelector('meta[name=viewport]');
     if(m){m.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');}})(); true;`;
@@ -286,6 +317,22 @@ export function WebViewShell({ url }: Props) {
   return (
     // 화면 끝까지 채운다(여백은 웹이 셸이 넘겨준 insets로 직접 잡는다 — ShellInsets).
     <View className="flex-1" style={{ backgroundColor: colors.gray[900] }}>
+      <Modal visible={!!ownerUrl} onRequestClose={() => setOwnerUrl('')} animationType="slide">
+        <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom, backgroundColor: '#212529' }}>
+          <Pressable accessibilityRole="button" onPress={() => setOwnerUrl('')} style={{ padding: 14 }}>
+            <Text style={{ color: '#fff' }}>‹  소비자 모드로 돌아가기</Text>
+          </Pressable>
+          {!!ownerUrl && <WebView
+            sharedCookiesEnabled
+            thirdPartyCookiesEnabled
+            source={{ uri: ownerUrl }}
+            startInLoadingState
+            onShouldStartLoadWithRequest={({ url }) =>
+              /^https:\/\/(owner\.themuselab\.kr|kauth\.kakao\.com|accounts\.kakao\.com|nid\.naver\.com|appleid\.apple\.com)\//.test(url)}
+          />}
+        </View>
+      </Modal>
+      {searchAd && firstLoaded && !ownerUrl && Platform.OS === 'ios' && <SearchAd top={insets.top} />}
       {startUrl && (
         <WebView
           key={webKey}
@@ -317,11 +364,11 @@ export function WebViewShell({ url }: Props) {
           style={{ backgroundColor: colors.gray[900] }}
           onContentProcessDidTerminate={recover}
           onRenderProcessGone={recover}
-          onLoadStart={() => { loadingDocument.current = true; probe.cancel(); }}
+          onLoadStart={() => { setSearchAd(false); loadingDocument.current = true; probe.cancel(); }}
           onLoadEnd={() => { loadingDocument.current = false; probe.cancel(); setFirstLoaded(true); }}
           onError={() => setFailed(true)}
           onHttpError={({ nativeEvent }) => {
-            if (nativeEvent.statusCode >= 500) setFailed(true);
+            if (nativeEvent.statusCode >= 500 && (nativeEvent.url === currentUrl.current || nativeEvent.url === startUrl)) setFailed(true);
           }}
         />
       )}

@@ -382,7 +382,7 @@ export function PortfolioScreen() {
                   ))}
                 </div>
               ) : (
-                <PortfolioGrid items={feed.items} onSelect={selectPhoto} />
+                <PortfolioGrid feedAds items={feed.items} onSelect={selectPhoto} />
               )}
               {!feed.loading && !feed.error && !feed.items.length && (
                 <div className="v2-empty">

@@ -1,3 +1,4 @@
+import { SearchBanner } from "./SearchBanner.web";
 import { PORTFOLIO_CATEGORIES } from '@/shared/domain/portfolio/portfolio.types';
 import type {
   PortfolioCard,
@@ -82,6 +83,7 @@ export function PortfolioSearch({
 }) {
   return (
     <div className="v2-search-landing">
+      <SearchBanner onCategory={onCategory} />
       {PORTFOLIO_CATEGORIES.map((category) => (
         <SearchSection
           key={category}

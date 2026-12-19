@@ -57,6 +57,7 @@ function PhotoDetail({
   onSelect: (card: PortfolioCard) => void;
 }) {
   const related = usePortfolioFeed({ ...initial, shopId: card.shopId });
+  const access = useDetailAccess();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current;
@@ -66,7 +67,9 @@ function PhotoDetail({
   const openShop = () => {
     markShopSource(card.shopId, "portfolio");
     onClose();
-    router.push({ pathname: "/shop/[id]", params: { id: card.shopId } });
+    void access.openDetail(`/shop/${encodeURIComponent(card.shopId)}`, () => {
+      router.push({ pathname: "/shop/[id]", params: { id: card.shopId } });
+    });
   };
   return (
     <>
@@ -114,7 +117,7 @@ function PhotoDetail({
               )}
             </span>
           </button>
-          <AvailableSlots key={card.shopId} shopId={card.shopId} />
+          {access.user && <AvailableSlots key={card.shopId} shopId={card.shopId} />}
           <h3>이 샵의 다른 디자인</h3>
           <PortfolioGrid
             items={related.items.filter((x) => x.id !== card.id)}
@@ -144,7 +147,7 @@ function PhotoDetail({
   );
 }
 export function PortfolioScreen() {
-  const access=useDetailAccess();
+
   const insets = useSafeAreaInsets();
   const userId = useAuthStore((state) => state.user?.id);
   const [filters, setFilters] = useState<PortfolioFilters>(() => ({...initial,region:readPortfolioRegion()??''}));
@@ -154,16 +157,14 @@ export function PortfolioScreen() {
 
   const [sortOpen, setSortOpen] = useState(false);
   const [photo, setPhoto] = useState<PortfolioCard | null>(null);
-  const { status: authStatus, openDetail } = access;
-  const entryHandled=useRef(false);
-  useEffect(()=>{
-    if(authStatus==='loading'||entryHandled.current)return;
-    entryHandled.current=true;
-    const photoId=new URLSearchParams(location.search).get('photo');
-    if(photoId)void openDetail(`/home?photo=${encodeURIComponent(photoId)}`,()=>{
-      void apiFetch<PortfolioCard>(`/portfolios/${encodeURIComponent(photoId)}`).then(setPhoto).catch(()=>{});
-    });
-  },[authStatus,openDetail]);
+  useEffect(() => {
+    const photoId = new URLSearchParams(location.search).get('photo');
+    if (!photoId) return;
+    let active = true;
+    void apiFetch<PortfolioCard>(`/portfolios/${encodeURIComponent(photoId)}`)
+      .then(card => { if (active) setPhoto(card); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
   const feed = usePortfolioFeed(filters);
   const designs = useSavedDesigns();
   const memberData = useMemberData(memberRequest, tab === "my", userId);
@@ -212,10 +213,8 @@ export function PortfolioScreen() {
     else setSortOpen(false);
   });
   function selectPhoto(card: PortfolioCard) {
-    void access.openDetail(`/home?photo=${encodeURIComponent(card.id)}`,()=>{
-      rememberPortfolioCategory(card.category, card.shopId);
-      setPhoto(card);
-    });
+    rememberPortfolioCategory(card.category, card.shopId);
+    setPhoto(card);
   }
   return (
     <main
@@ -467,7 +466,7 @@ export function PortfolioScreen() {
           <V2Icon name={tab === "my" ? "user-solid" : "user"} />
         </button>
       </GlassNav>
-      {photo && access.user && (
+      {photo && (
         <PhotoDetail
           key={photo.id}
           card={photo}

@@ -25,6 +25,11 @@ export function isRegionExperimentEntry(...urls: string[]): boolean {
     );
   });
 }
+/** 앱은 `/`로 열린 뒤 라우터가 `/home`으로 바꾼다. 둘은 같은 홈이므로 화면 이동으로 보지 않는다. */
+export function samePage(from: string, to: string): boolean {
+  const page = (path: string) => path.replace(/^\/home\/?$/, "/");
+  return page(from) === page(to);
+}
 function entryUrl(): string {
   const [entry] = performance.getEntriesByType?.("navigation") ?? [];
   return /^https?:/.test(entry?.name ?? "") ? entry.name : location.href;
@@ -136,7 +141,7 @@ export function useRegionOnboarding({
       const ready = () =>
         active &&
         performance.now() < deadline &&
-        location.pathname === path &&
+        samePage(path, location.pathname) &&
         readPortfolioRegion() === null;
       void evaluate.current(experimentKey, ready).then((assigned) => {
         if (!assigned || !active) return;

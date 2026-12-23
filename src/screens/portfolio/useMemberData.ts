@@ -1,27 +1,39 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { SavedShop } from "./MemberTabs.web";
 import { useAuthStore } from '@/shared/domain/auth/auth.store';
 
 export type MemberRequest = <T>(path: string, body?: object) => Promise<T>;
-export function useMemberData(request: MemberRequest, enabled: boolean, sessionKey?: string) {
+export function useMemberData(request: MemberRequest, enabled: boolean) {
   const member=useAuthStore(state=>state.user);
   const [favorites, setFavorites] = useState<SavedShop[]>([]);
   const [favoriteEnabled, setFavoriteEnabled] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
+  const memberId = member?.id;
+  const owner = useRef(memberId);
+  const loadedFor = useRef<string | null>(null);
   useEffect(() => {
+    // Never show one account's data to another, but keep it while the same account reloads.
+    if (owner.current !== memberId) {
+      owner.current = memberId;
+      loadedFor.current = null;
+      setFavorites([]);
+      setFavoriteEnabled(null);
+    }
     if (!enabled) return;
     let active = true;
-    setLoading(true);
+    setLoading(loadedFor.current === null);
     setError("");
-    setFavorites([]);
-    setFavoriteEnabled(null);
     (async () => {
       try {
         const profile = await useAuthStore.getState().ensureSession();
         if (!active) return;
-        if (!profile) return;
+        if (!profile) {
+          if (useAuthStore.getState().status === 'error')
+            setError("로그인 상태를 확인하지 못했어요. 연결을 확인하고 다시 시도해 주세요.");
+          return;
+        }
         const [saved, settings] = await Promise.allSettled([
           request<{ favorites: SavedShop[] }>("/favorites"),
           request<{ favoriteEnabled: boolean }>("/notifications/settings"),
@@ -29,13 +41,12 @@ export function useMemberData(request: MemberRequest, enabled: boolean, sessionK
         if (!active) return;
         if (saved.status === "fulfilled") setFavorites(saved.value.favorites);
         else setError("저장한 샵을 불러오지 못했어요.");
+        if (saved.status === "fulfilled") loadedFor.current = profile.id;
         if (settings.status === "fulfilled")
           setFavoriteEnabled(settings.value.favoriteEnabled);
         else setError("알림 설정을 불러오지 못했어요.");
       } catch (error) {
         if (!active) return;
-        setFavorites([]);
-        setFavoriteEnabled(null);
         if ((error as { status?: number }).status !== 401)
           setError("계정 정보를 불러오지 못했어요.");
       } finally {
@@ -45,7 +56,7 @@ export function useMemberData(request: MemberRequest, enabled: boolean, sessionK
     return () => {
       active = false;
     };
-  }, [request, enabled, revision, sessionKey]);
+  }, [request, enabled, revision, memberId]);
   const update = useCallback(
     async (next: boolean) => {
       const settings = await request<{ favoriteEnabled: boolean }>(

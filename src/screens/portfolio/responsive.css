@@ -49,6 +49,17 @@ body:has(.portfolio-v2) {
   gap: 8px;
   padding: 0 8px;
 }
+.v2-grid.v2-skeleton {
+  display: grid;
+  grid-template-columns: repeat(var(--v2-columns), minmax(0, 1fr));
+  grid-auto-rows: auto;
+  row-gap: 16px;
+}
+/* Otherwise the browser pins "load more" and jumps past the photos added above it. */
+.v2-scroll,
+.v2-detail-content {
+  overflow-anchor: none;
+}
 .v2-column {
   flex: 1 1 0;
   min-width: 0;
@@ -139,10 +150,10 @@ body:has(.portfolio-v2) {
 .v2-detail-photo {
   width: 100%;
   height: auto;
-  aspect-ratio: auto;
+  aspect-ratio: 3 / 4;
   max-height: 65dvh;
   object-fit: contain;
-  background: #212529;
+  background: var(--v2-panel);
 }
 .v2-shop-card > img {
   flex-shrink: 0;
@@ -173,9 +184,6 @@ body:has(.portfolio-v2) {
 @container (max-width: 299px) {
   .v2-grid {
     --v2-columns: 1;
-  }
-  .v2-column:nth-child(even) {
-    padding-top: 0;
   }
   .v2-brand {
     gap: 8px;
@@ -247,26 +255,58 @@ body:has(.portfolio-v2) {
 .v2-grid .v2-treatment { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .v2-grid .v2-price { white-space: nowrap; }
 
-.v2-search-landing .search-ad-slot {flex:0 0 100%; min-width:0; margin-bottom:16px}
+.v2-search-landing .search-ad-slot {flex:0 0 100%; min-width:0; margin-bottom:8px}
 
-.syak-search-guide {
+.v2-search-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 16px 12px;
+}
+.search-ad-slot {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center;
-  text-align: center;
+  min-height: 88px;
+}
+.syak-search-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 6px;
   word-break: keep-all;
-  gap: 6px;
-  box-sizing: border-box;
-  padding: 12px 20px;
+  color: #ced4da;
+  font-size: 14px;
+  line-height: 20px;
+}
+.syak-search-guide strong { color: #fff; font-size: 16px; line-height: 24px; font-weight: 600; }
+@container (min-width: 600px) {
+  .v2-search-suggestions { padding-inline: 24px; }
+  .syak-search-guide { padding: 0; }
+}
+.syak-search-partner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   width: 100%;
   max-width: 728px;
-  margin: auto;
+  height: 88px;
+  margin: 0 auto;
+  padding: 8px 12px;
   border-radius: 14px;
   background: var(--syak-panel);
-  color: #ced4da;
-  font-size: 13px;
-  line-height: 1.45;
+  text-align: left;
 }
-.syak-search-guide strong { color: #fff; font-size: 16px; }
-.syak-search-guide a { color: #ffaac5; }
+.syak-search-partner img { flex: none; border-radius: 10px; object-fit: cover; }
+.syak-search-partner > span { flex: 1; min-width: 0; }
+.syak-search-partner :is(strong, small) {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.syak-search-partner strong { font-size: 16px; line-height: 24px; font-weight: 600; }
+.syak-search-partner small { font-size: 13px; line-height: 19px; color: #ced4da; }
+
+/* 셸의 네이티브 광고가 상태바 여백까지 차지하는 동안은 웹 여백을 겹쳐 넣지 않는다. */
+html[data-native-search-ad] .portfolio-v2 { --v2-safe-top: 0px !important; }

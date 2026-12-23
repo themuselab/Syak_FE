@@ -52,8 +52,8 @@ export function AccountScreen() {
   };
 
   return (
-    <View className="flex-1 bg-white">
-      <BackHeader title="계정 관리" />
+    <View className="flex-1 bg-dark-bg">
+      <BackHeader title="계정 관리" dark />
       {!isLoggedIn ? (
         <LoginRequired />
       ) : (
@@ -61,11 +61,12 @@ export function AccountScreen() {
           <View style={{ paddingHorizontal: 20, paddingTop: 12 }}>
             {/* 닉네임 행 — 값 없으면 '설정하기'. 탭 → 닉네임 설정 화면 */}
             <Pressable
+              accessibilityRole="button"
               onPress={() => router.push('/nickname')}
               className="flex-row items-center justify-between"
               style={{ paddingVertical: 12 }}
             >
-              <Text className="font-pretendard-semibold" style={{ fontSize: 15, color: colors.text.muted }}>
+              <Text className="font-pretendard-semibold" style={{ fontSize: 15, color: colors.dark.hint }}>
                 닉네임
               </Text>
               {/* 미설정이면 "설정하기"를 진하게(눌러야 하는 행동), 설정돼 있으면 회색 값(시안).
@@ -73,12 +74,12 @@ export function AccountScreen() {
               <View className="flex-row items-center" style={{ gap: 6, flexShrink: 1 }}>
                 <Text
                   className="font-pretendard-semibold"
-                  style={{ fontSize: 15, color: nickname ? colors.text.faint : colors.text.strong, flexShrink: 1 }}
+                  style={{ fontSize: 15, color: nickname ? colors.dark.muted : colors.dark.soft, flexShrink: 1 }}
                   numberOfLines={1}
                 >
                   {nickname ?? '설정하기'}
                 </Text>
-                <Pencil size={16} color={colors.text.faint} />
+                <Pencil size={16} color={colors.dark.muted} />
               </View>
             </Pressable>
 
@@ -87,10 +88,10 @@ export function AccountScreen() {
               className="flex-row items-center justify-between"
               style={{ paddingVertical: 12 }}
             >
-              <Text className="font-pretendard-semibold" style={{ fontSize: 15, color: colors.text.muted }}>
+              <Text className="font-pretendard-semibold" style={{ fontSize: 15, color: colors.dark.hint }}>
                 연결된 계정
               </Text>
-              <Text className="font-pretendard-semibold" style={{ fontSize: 15, color: colors.text.faint }}>
+              <Text className="font-pretendard-semibold" style={{ fontSize: 15, color: colors.dark.muted }}>
                 {linkedLabel}
               </Text>
             </View>
@@ -98,16 +99,17 @@ export function AccountScreen() {
 
           <View className="flex-1" />
 
-          {/* 계정 탈퇴 — 로그아웃 버튼과 동일 스타일(error 테두리) */}
+          {/* 계정 탈퇴 — 시안 2026-12: 옅은 외곽선 + 흰 글자 */}
           <View style={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 24 }}>
             <Pressable
+              accessibilityRole="button"
               onPress={() => setModalVisible(true)}
-              className="items-center justify-center rounded-sm bg-white"
-              style={{ paddingVertical: 12, borderWidth: 1, borderColor: colors.error[500] }}
+              className="items-center justify-center rounded-sm"
+              style={{ paddingVertical: 12, borderWidth: 1, borderColor: colors.dark.lineStrong }}
             >
               <Text
                 className="font-pretendard-semibold"
-                style={{ fontSize: 16, color: colors.error[500] }}
+                style={{ fontSize: 16, color: colors.dark.text }}
               >
                 계정 탈퇴
               </Text>

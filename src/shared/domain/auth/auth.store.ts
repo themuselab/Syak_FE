@@ -22,7 +22,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if(!force && get().status !== 'loading' && get().status !== 'error') return Promise.resolve(get().user);
     const requestedVersion=version;
     pending=getMe().then(user=>{if(version===requestedVersion)set({user,status:'authenticated'});return get().user;}).catch(error=>{
-      if(version===requestedVersion)set({user:null,status:error?.status===401?'guest':'error'});return get().user;
+      // 401로 확인된 경우에만 로그아웃 처리한다. 네트워크·서버 오류면 이미 아는 사용자를 유지한다.
+      const signedOut=error?.status===401;
+      if(version===requestedVersion&&(signedOut||!get().user))set({user:null,status:signedOut?'guest':'error'});return get().user;
     }).finally(()=>{pending=null;});
     return pending;
   },

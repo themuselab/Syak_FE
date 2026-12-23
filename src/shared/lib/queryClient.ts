@@ -11,6 +11,9 @@ function handleGlobalError(error: unknown) {
   if (error instanceof ApiError && error.code === ErrorCode.AUTH_REFRESH_INVALID) {
     useAuthStore.getState().setUser(null);
     router.replace('/login');
+  } else if (error instanceof ApiError && error.code === ErrorCode.AUTH_UNAUTHORIZED && useAuthStore.getState().user) {
+    // 액세스 쿠키가 사라진 뒤 refresh까지 거절됨 → 로그인된 것처럼 남지 않게 비운다. 둘러보기는 계속할 수 있다.
+    useAuthStore.getState().setUser(null);
   }
 }
 
@@ -35,4 +38,10 @@ export const queryClient = new QueryClient({
       },
     },
   },
+});
+
+// 로그아웃·세션 만료·다른 계정 로그인 등 어떤 경로로든 계정이 바뀌면 이전 계정의 캐시를 지운다.
+useAuthStore.subscribe((state, previous) => {
+  if (!previous.user || previous.user.id === state.user?.id) return;
+  for (const key of ['favorites', 'notifications', 'user']) queryClient.removeQueries({ queryKey: [key] });
 });

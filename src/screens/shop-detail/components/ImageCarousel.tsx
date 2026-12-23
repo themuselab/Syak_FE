@@ -24,12 +24,13 @@ export function ImageCarousel({ photos }: Props) {
               cachePolicy="memory-disk"
               style={{ width: 126, height: 152, borderRadius: 16 }}
               contentFit="cover"
+              fallbackColor={colors.dark.panel}
             />
           ))
         : Array.from({ length: 3 }).map((_, i) => (
             <View
               key={i}
-              style={{ width: 126, height: 152, borderRadius: 16, backgroundColor: colors.line.strong }}
+              style={{ width: 126, height: 152, borderRadius: 16, backgroundColor: colors.dark.panel }}
             />
           ))}
     </ScrollView>

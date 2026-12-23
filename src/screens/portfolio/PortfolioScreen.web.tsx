@@ -4,7 +4,8 @@ import { GlassNav } from '@/shared/consumer/GlassNav';
 import { AvailableSlots } from "./AvailableSlots";
 import { ShopAvatar } from "./ShopAvatar";
 import { RegionOnboarding } from "./RegionOnboarding";
-import { readPortfolioRegion, savePortfolioRegion } from "./portfolioRegion";
+import { readPortfolioRegion } from "./portfolioRegion";
+import { useRegionOnboarding } from "./useRegionOnboarding";
 import { MyTab, ReservationTab } from "./MemberTabs.web";
 import { useMemberData } from "./useMemberData";
 import { memberRequest } from "./memberRequest";
@@ -19,6 +20,7 @@ import type {
   PortfolioFilters,
 } from "@/shared/domain/portfolio/portfolio.types";
 import {
+  portfolioApiBase,
   portfolioImageUrl,
   rememberPortfolioCategory,
   usePortfolioFeed,
@@ -29,8 +31,9 @@ import { useDetailAccess } from '@/shared/domain/auth/useDetailAccess';
 import { apiFetch } from '@/shared/api/client';
 
 import { useHardwareBack } from "@/shared/lib/backStack";
-import { markShopSource } from "@/shared/lib/analytics";
-import { LoadMore, PortfolioGrid, V2Icon } from "./PortfolioPrimitives.web";
+import { decideRegionOnboarding, markShopSource, regionExperimentKey, track } from "@/shared/lib/analytics";
+import { knownPhotoRatio, LoadMore, PortfolioGrid, V2Icon } from "./PortfolioPrimitives.web";
+import { ProgressivePhoto } from "@/shared/consumer/ProgressivePhoto";
 import "./portfolio.css";
 import "./responsive.css";
 import type { CSSProperties } from "react";
@@ -56,12 +59,15 @@ function PhotoDetail({
   onClose: () => void;
   onSelect: (card: PortfolioCard) => void;
 }) {
+  const [ratio, setRatio] = useState(() => knownPhotoRatio(card.id));
   const related = usePortfolioFeed({ ...initial, shopId: card.shopId });
   const access = useDetailAccess();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current;
     element?.showModal();
+    // showModal() focuses the back button and draws its keyboard outline.
+    element?.focus({ preventScroll: true });
     return () => element?.close();
   }, []);
   const openShop = () => {
@@ -76,6 +82,8 @@ function PhotoDetail({
       <dialog
         className="v2-detail"
         ref={dialog}
+        tabIndex={-1}
+        aria-label="사진 상세"
         onCancel={(e) => {
           e.preventDefault();
           onClose();
@@ -95,10 +103,13 @@ function PhotoDetail({
         </header>
         <div className="v2-detail-content">
           {saveError && <p role="alert">{saveError}</p>}
-          <img
+          <ProgressivePhoto
             className="v2-detail-photo"
             src={portfolioImageUrl(card.imageUrl)}
+            preview={card.thumbnailUrl ? portfolioImageUrl(card.thumbnailUrl) : undefined}
             alt={`${card.shopName} ${card.category} 디자인`}
+            ratio={ratio}
+            onRatio={setRatio}
           />
           <p className="v2-muted">{card.category}</p>
           {card.treatmentName && <h2>{card.treatmentName}</h2>}
@@ -153,7 +164,13 @@ export function PortfolioScreen() {
   const [filters, setFilters] = useState<PortfolioFilters>(() => ({...initial,region:readPortfolioRegion()??''}));
   const [tab, setTab] = useState<"home" | "search" | "calendar" | "my">("home");
   const [draft, setDraft] = useState("");
-  const [regionOpen, setRegionOpen] = useState(false);
+  const regionSheet = useRegionOnboarding({
+    experimentKey: regionExperimentKey,
+    decide: decideRegionOnboarding,
+    send: track,
+    region: filters.region,
+    onRegion: (region) => setFilters((f) => ({ ...f, region })),
+  });
 
   const [sortOpen, setSortOpen] = useState(false);
   const [photo, setPhoto] = useState<PortfolioCard | null>(null);
@@ -167,11 +184,24 @@ export function PortfolioScreen() {
   }, []);
   const feed = usePortfolioFeed(filters);
   const designs = useSavedDesigns();
-  const memberData = useMemberData(memberRequest, tab === "my", userId);
+  const memberData = useMemberData(memberRequest, tab === "my");
   const [memberStart, setMemberStart] = useState<"main" | "settings">("main");
+  const scroller = useRef<HTMLDivElement>(null);
+  const homeTop = useRef(0);
+  // Each tab remounts the scroller. Return to the same place while the home feed is unchanged.
+  useEffect(() => { homeTop.current = 0; }, [feed.feedKey]);
+  useEffect(() => {
+    const top = homeTop.current;
+    if (tab !== "home" || !top) return;
+    // The grid measures itself first; restore once its height is known.
+    const frame = requestAnimationFrame(() => { if (scroller.current) scroller.current.scrollTop = top; });
+    return () => cancelAnimationFrame(frame);
+  }, [tab]);
   const browse = () => {
     setTab("home");
     setDraft("");
+    // Do not wait for the search debounce, or home would briefly show search results.
+    setFilters((f) => (f.search ? { ...f, search: "" } : f));
   };
   const openSettings = () => {
     setMemberStart("settings");
@@ -212,6 +242,22 @@ export function PortfolioScreen() {
     if (photo) setPhoto(null);
     else setSortOpen(false);
   });
+  useHardwareBack(regionSheet.isOpen, regionSheet.back);
+  // 웹 portfolioAnalytics.ts의 gallery_view와 같은 이름·속성. 사진 상세를 열 때마다 1회.
+  useEffect(() => {
+    if (!photo) return;
+    track("gallery_view", {
+      photo_id: photo.id,
+      shop_id: photo.shopId,
+      shop_category: photo.category,
+      shop_type: photo.isPartner ? "partner" : "general",
+      is_partner: photo.isPartner ? 1 : 0,
+      shop_district: photo.region,
+      source: "portfolio",
+      ui_version: "v2",
+      section: "디자인 상세 조회",
+    });
+  }, [photo]);
   function selectPhoto(card: PortfolioCard) {
     rememberPortfolioCategory(card.category, card.shopId);
     setPhoto(card);
@@ -228,13 +274,26 @@ export function PortfolioScreen() {
         } as CSSProperties
       }
     >
-      <div className="v2-scroll" key={tab}>
+      <div
+        className="v2-scroll"
+        key={tab}
+        ref={scroller}
+        aria-busy={feed.refreshing}
+        onScroll={(e) => {
+          if (tab === "home" && e.target === e.currentTarget) homeTop.current = e.currentTarget.scrollTop;
+        }}
+      >
         {tab === "home" && (
           <header className="v2-header">
             <div className="v2-brand">
               <V2Icon name="syak" />
-              <button className="v2-region" onClick={() => setRegionOpen(true)}>
-                {filters.region || "전체 지역"}
+              <button
+                className="v2-region"
+                aria-haspopup="dialog"
+                aria-label={`지역 선택, 현재 ${filters.region || "전체"}`}
+                onClick={regionSheet.open}
+              >
+                {filters.region || "전체"}
                 <ChevronDown color="#dee2e6" size={16} />
               </button>
             </div>
@@ -254,7 +313,7 @@ export function PortfolioScreen() {
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="강남 네일 5만원 이하 찾아줘"
+              placeholder="샵, 시술, 지역 검색"
               aria-label="샵, 시술, 지역 검색"
             />
             {draft && (
@@ -271,7 +330,7 @@ export function PortfolioScreen() {
         {(tab === "home" || tab === "search") &&
           (searchLanding ? (
             <>
-            <div style={{display:'flex',gap:8,flexWrap:'wrap',padding:'12px 16px'}}>
+            <div className="v2-search-suggestions">
               {['추천해줘','네일 5만원 이하 찾아줘','오늘 빈자리 보여줘'].map(label =>
                 <button key={label} type="button" className="v2-chip" onClick={()=>{setFilters(f=>({...f,collection:'all',sort:'recommend'}));setDraft(label)}}>{label}</button>)}
             </div>
@@ -371,6 +430,12 @@ export function PortfolioScreen() {
                   {feed.items.length>0 && <div className="v2-muted">가격은 시작가 기준이며 수집한 빈자리는 네이버에서 다시 확인해 주세요.</div>}
                 </div>
               )}
+              {feed.refreshFailed && (
+                <div className="v2-load" role="alert">
+                  <p>새로고침하지 못했어요. 이전 목록을 보여드려요.</p>
+                  <button onClick={feed.refresh}>다시 시도</button>
+                </div>
+              )}
               {feed.loading && !feed.items.length ? (
                 <div
                   className="v2-grid v2-skeleton"
@@ -432,8 +497,8 @@ export function PortfolioScreen() {
           aria-label="홈" aria-pressed={tab === "home"}
           className={tab === "home" ? "selected" : ""}
           onClick={() => {
-            setTab("home");
-            setDraft("");
+            if (tab !== "home") return browse();
+            if (scroller.current) scroller.current.scrollTop = 0;
             feed.refresh();
           }}
         >
@@ -477,16 +542,11 @@ export function PortfolioScreen() {
           onSelect={selectPhoto}
         />
       )}
-      {regionOpen && (
+      {regionSheet.isOpen && (
         <RegionOnboarding
-          selected={filters.region}
-          firstVisit={false}
-          onClose={() => setRegionOpen(false)}
-          onApply={(region) => {
-            savePortfolioRegion(region);
-            setFilters((f) => ({ ...f, region }));
-            setRegionOpen(false);
-          }}
+          {...regionSheet.sheet}
+          apiBase={portfolioApiBase}
+          onBack={regionSheet.back}
         />
       )}
     </main>

@@ -1,14 +1,15 @@
 import { Star } from 'lucide-react-native';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { colors } from '@/shared/theme/colors';
 import { PartnerBadge } from '@/shared/ui/PartnerBadge';
 
+import { FavoriteHeart } from './FavoriteHeart';
 import type { ShopDetailView } from '../shopDetailToView';
 
 type Props = {
   shop: Pick<ShopDetailView, 'name' | 'category' | 'locationLabel' | 'rating' | 'reviewCount' | 'isPartner'>;
-  // 홈 포커스 시트(35%)에서만 타이틀 행에 별을 둔다. 라우트 화면은 헤더 별을 쓴다.
+  // 홈 포커스 시트(35%)에서만 타이틀 행에 하트를 둔다. 라우트 화면은 헤더 하트를 쓴다.
   favorite?: boolean;
   onToggleFavorite?: () => void;
 };
@@ -27,34 +28,33 @@ export function ShopTitleBlock({ shop, favorite, onToggleFavorite }: Props) {
           <Text
             className="font-pretendard-semibold"
             numberOfLines={1}
-            style={{ fontSize: 22, color: colors.text.strong, letterSpacing: -0.44, flexShrink: 1 }}
+            style={{ fontSize: 22, color: colors.dark.text, letterSpacing: -0.44, flexShrink: 1 }}
           >
             {shop.name}
           </Text>
           {!!shop.category && (
-            <Text className="text-body-m font-pretendard" style={{ color: colors.text.subtle }}>
+            // 이름이 길어도 "네일샵"은 줄지도 꺾이지도 않게 — 줄어드는 쪽은 이름(말줄임)
+            <Text
+              className="text-body-m font-pretendard"
+              numberOfLines={1}
+              style={{ color: colors.dark.muted, flexShrink: 0 }}
+            >
               {shop.category}
             </Text>
           )}
         </View>
         {onToggleFavorite && (
-          <Pressable onPress={onToggleFavorite} hitSlop={8}>
-            <Star
-              size={24}
-              color={favorite ? colors.accent.favorite : colors.gray[300]}
-              fill={favorite ? colors.accent.favorite : 'transparent'}
-            />
-          </Pressable>
+          <FavoriteHeart favorite={!!favorite} onPress={onToggleFavorite} />
         )}
       </View>
 
       <View className="flex-row items-center">
         {!!shop.locationLabel && (
           <>
-            <Text className="text-caption-m font-pretendard" style={{ color: colors.text.subtle }}>
+            <Text className="text-caption-m font-pretendard" style={{ color: colors.dark.muted }}>
               {shop.locationLabel}
             </Text>
-            <Text className="mx-1.5 text-caption-m" style={{ color: colors.line.strong }}>
+            <Text className="mx-1.5 text-caption-m" style={{ color: colors.dark.hint }}>
               •
             </Text>
           </>
@@ -62,13 +62,13 @@ export function ShopTitleBlock({ shop, favorite, onToggleFavorite }: Props) {
         {shop.rating != null && (
           <Star size={13} color={colors.accent.favorite} fill={colors.accent.favorite} style={{ marginRight: 3 }} />
         )}
-        <Text className="text-caption-m font-pretendard" style={{ color: colors.text.subtle }}>
+        <Text className="text-caption-m font-pretendard" style={{ color: colors.dark.muted }}>
           {reviewText}
         </Text>
         {/* 샥 파트너 배지 — 메타 줄 오른쪽 끝(시안 2026-11 "파트너샵 마커") */}
         {shop.isPartner && (
           <View className="ml-auto">
-            <PartnerBadge withSymbol />
+            <PartnerBadge withSymbol dark />
           </View>
         )}
       </View>

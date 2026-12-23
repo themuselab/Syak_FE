@@ -12,11 +12,11 @@ type Props = {
 export function MenuSection({ menus }: Props) {
   return (
     <View className="gap-4">
-      <Text className="text-heading-m font-pretendard-semibold" style={{ color: colors.text.strong }}>
+      <Text className="text-heading-m font-pretendard-semibold" style={{ color: colors.dark.text }}>
         가격
       </Text>
       {menus.length === 0 && (
-        <Text className="font-pretendard text-[14px]" style={{ color: colors.text.faint }}>
+        <Text className="font-pretendard text-[14px]" style={{ color: colors.dark.muted }}>
           메뉴 정보를 준비 중이에요
         </Text>
       )}
@@ -28,15 +28,15 @@ export function MenuSection({ menus }: Props) {
             <Text
               className="font-pretendard-medium text-[15px]"
               numberOfLines={1}
-              style={{ color: colors.text.subtle, letterSpacing: -0.3, flexShrink: 1 }}
+              style={{ color: colors.dark.muted, letterSpacing: -0.3, flexShrink: 1 }}
             >
               {m.name}
             </Text>
-            <View className="h-px flex-1" style={{ backgroundColor: colors.line.baseAlt2 }} />
+            <View className="h-px flex-1" style={{ backgroundColor: colors.dark.lineStrong }} />
             <Text
               className="font-pretendard-medium text-[15px]"
               numberOfLines={1}
-              style={{ color: colors.text.strong, letterSpacing: -0.3, flexShrink: 0 }}
+              style={{ color: colors.dark.text, letterSpacing: -0.3, flexShrink: 0 }}
             >
               {m.price}
             </Text>

@@ -49,7 +49,7 @@ export function ShellApp() {
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <WebViewShell url={process.env.EXPO_PUBLIC_WEBVIEW_URL || DEFAULT_URL} />
-      <StatusBar style="auto" />
+      <StatusBar style="light" />
     </SafeAreaProvider>
   );
 }

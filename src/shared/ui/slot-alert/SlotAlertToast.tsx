@@ -9,13 +9,13 @@ export function SlotAlertToast({ bottom, onPressHistory }: { bottom: number; onP
   return (
     <View pointerEvents="box-none" className="absolute left-5 right-5" style={{ bottom }}>
       <View
-        className="flex-row items-center gap-2 rounded-md border bg-white py-3 pl-4 pr-3"
-        style={{ borderColor: colors.primary[300], ...shadow.md }}
+        className="flex-row items-center gap-2 rounded-md border bg-dark-panel py-3 pl-4 pr-3"
+        style={{ borderColor: colors.dark.lineStrong, ...shadow.md }}
       >
-        <CircleCheck size={16} color={colors.primary[500]} />
+        <CircleCheck size={16} color={colors.dark.pink} />
         <Text
           className="flex-1 font-pretendard-semibold"
-          style={{ fontSize: 14, color: colors.text.strong }}
+          style={{ fontSize: 14, color: colors.dark.text }}
         >
           빈자리 알림 신청 완료!
         </Text>
@@ -23,9 +23,9 @@ export function SlotAlertToast({ bottom, onPressHistory }: { bottom: number; onP
           onPress={onPressHistory}
           hitSlop={6}
           className="rounded-full px-2.5 py-1"
-          style={{ borderWidth: 1, borderColor: colors.line.baseAlt2 }}
+          style={{ borderWidth: 1, borderColor: colors.dark.hint }}
         >
-          <Text className="font-pretendard-medium" style={{ fontSize: 12, color: colors.text.muted }}>
+          <Text className="font-pretendard-medium" style={{ fontSize: 12, color: colors.dark.soft }}>
             내역보기
           </Text>
         </Pressable>

@@ -11,7 +11,7 @@ import type { ShopDetailView } from '../shopDetailToView';
 
 const ICON_DISCOUNT = require('../../../../assets/icons/chip-discount.png');
 const ICON_SIZE = 16;
-const ICON_COLOR = colors.text.subtle;
+const ICON_COLOR = colors.dark.muted;
 
 type Props = {
   shop: Pick<
@@ -28,7 +28,7 @@ export function HomeInfoSection({ shop }: Props) {
       {shop.eventDesc && (
         <View
           className="flex-row items-center gap-3 rounded-md border p-3"
-          style={{ borderColor: colors.line.base }}
+          style={{ borderColor: colors.dark.lineStrong }}
         >
           <View
             className="h-9 w-9 items-center justify-center rounded-sm"
@@ -36,7 +36,7 @@ export function HomeInfoSection({ shop }: Props) {
           >
             <Image source={ICON_DISCOUNT} style={{ width: 18, height: 18 }} contentFit="contain" />
           </View>
-          <Text className="flex-1 text-body-m font-pretendard" style={{ color: colors.text.strong }}>
+          <Text className="flex-1 text-body-m font-pretendard" style={{ color: colors.dark.text }}>
             {shop.eventDesc}
           </Text>
         </View>
@@ -45,7 +45,7 @@ export function HomeInfoSection({ shop }: Props) {
       <View className="gap-2.5">
         {shop.address && (
           <Row icon={<Navigation size={ICON_SIZE} color={ICON_COLOR} fill={ICON_COLOR} />}>
-            <Text className="text-body-m font-pretendard" style={{ color: colors.text.strong }}>
+            <Text className="text-body-m font-pretendard" style={{ color: colors.dark.text }}>
               {shop.address}
             </Text>
           </Row>
@@ -58,7 +58,7 @@ export function HomeInfoSection({ shop }: Props) {
         {shop.phone && (
           <Pressable onPress={() => openExternal(`tel:${shop.phone}`)}>
             <Row icon={<Phone size={ICON_SIZE} color={ICON_COLOR} fill={ICON_COLOR} />}>
-              <Text className="text-body-m font-pretendard" style={{ color: colors.text.strong }}>
+              <Text className="text-body-m font-pretendard" style={{ color: colors.dark.text }}>
                 {shop.phone}
               </Text>
             </Row>
@@ -67,8 +67,8 @@ export function HomeInfoSection({ shop }: Props) {
 
         {shop.instagram && (
           <Pressable onPress={() => openExternal(shop.instagram!.url)}>
-            <Row icon={<InstagramIcon size={ICON_SIZE - 2} color={ICON_COLOR} filled />}>
-              <Text className="text-body-m font-pretendard" style={{ color: colors.primary[500] }}>
+            <Row icon={<InstagramIcon size={ICON_SIZE - 2} color={ICON_COLOR} cutout={colors.dark.bg} filled />}>
+              <Text className="text-body-m font-pretendard" style={{ color: colors.dark.pink }}>
                 {shop.instagram.handle}
               </Text>
             </Row>
@@ -78,13 +78,13 @@ export function HomeInfoSection({ shop }: Props) {
 
       {shop.introduction && (
         <View className="gap-2">
-          <Text className="text-heading-m font-pretendard-semibold" style={{ color: colors.text.strong }}>
+          <Text className="text-heading-m font-pretendard-semibold" style={{ color: colors.dark.text }}>
             소개
           </Text>
-          <View className="rounded-md p-3.5" style={{ backgroundColor: colors.surface.muted }}>
+          <View className="rounded-md p-3.5" style={{ backgroundColor: colors.dark.panel }}>
             <Text
               className="text-body-m font-pretendard"
-              style={{ color: colors.text.muted, lineHeight: 21 }}
+              style={{ color: colors.dark.soft, lineHeight: 21 }}
             >
               {shop.introduction}
             </Text>
@@ -108,24 +108,24 @@ function Row({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 function HoursRow({ hours }: { hours: NonNullable<ShopDetailView['hours']> }) {
   const [open, setOpen] = useState(false);
   const toneColor =
-    hours.tone === 'open' ? colors.status.open : hours.tone === 'closed' ? colors.status.error : colors.text.subtle;
+    hours.tone === 'open' ? colors.dark.open : hours.tone === 'closed' ? colors.dark.error : colors.dark.muted;
   const Chevron = open ? ChevronUp : ChevronDown;
   return (
     <View className="gap-2">
       <Pressable onPress={() => setOpen((v) => !v)} hitSlop={6}>
-        {/* 채워진 시계: 원을 회색으로 채우고 바늘은 흰색 */}
-        <Row icon={<Clock size={ICON_SIZE} color={colors.white} fill={ICON_COLOR} />}>
+        {/* 채워진 시계: 원을 회색으로 채우고 바늘은 배경색으로 뚫는다 */}
+        <Row icon={<Clock size={ICON_SIZE} color={colors.dark.bg} fill={ICON_COLOR} />}>
           <View className="flex-row items-center gap-1">
             <Text className="text-body-m font-pretendard-medium" style={{ color: toneColor }}>
               {hours.status}
             </Text>
             {hours.note && (
-              <Text className="text-body-m font-pretendard" style={{ color: colors.text.strong }}>
+              <Text className="text-body-m font-pretendard" style={{ color: colors.dark.text }}>
                 {' · '}
                 {hours.note}
               </Text>
             )}
-            <Chevron size={16} color={colors.text.subtle} />
+            <Chevron size={16} color={colors.dark.muted} />
           </View>
         </Row>
       </Pressable>
@@ -135,13 +135,13 @@ function HoursRow({ hours }: { hours: NonNullable<ShopDetailView['hours']> }) {
             <View key={d.day} className="flex-row gap-3">
               <Text
                 className={d.today ? 'text-body-m font-pretendard-semibold' : 'text-body-m font-pretendard'}
-                style={{ color: colors.text.strong, width: 16 }}
+                style={{ color: colors.dark.text, width: 16 }}
               >
                 {d.day}
               </Text>
               <Text
                 className={d.today ? 'text-body-m font-pretendard-semibold' : 'text-body-m font-pretendard'}
-                style={{ color: d.closed ? colors.status.error : colors.text.strong }}
+                style={{ color: d.closed ? colors.dark.error : colors.dark.text }}
               >
                 {d.text}
               </Text>

@@ -1,7 +1,8 @@
 type Target = { injectJavaScript(script: string): void };
 
-export function createResumeProbe(target: () => Target | null, recover: () => void) {
+export function createResumeProbe(target: () => Target | null, recover: () => void, isActive: () => boolean = () => true) {
   let background = false;
+  let lost = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let pending = '';
   let serial = 0;
@@ -13,6 +14,11 @@ export function createResumeProbe(target: () => Target | null, recover: () => vo
     if (state !== 'active') {
       if (state === 'background') background = true;
       cancel();
+      return;
+    }
+    if (lost) {
+      lost = background = false;
+      recover();
       return;
     }
     if (!background) return;
@@ -37,5 +43,11 @@ export function createResumeProbe(target: () => Target | null, recover: () => vo
     cancel();
     return true;
   }
-  return { change, cancel, acknowledge };
+  // The OS reported that the renderer died. No probe is needed: reload now, or on return.
+  function terminated() {
+    cancel();
+    if (isActive()) recover();
+    else lost = true;
+  }
+  return { change, cancel, acknowledge, terminated };
 }

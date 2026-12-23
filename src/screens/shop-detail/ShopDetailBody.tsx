@@ -93,7 +93,7 @@ export function ShopDetailBody({
   }, [shop.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 섹션 사이 굵은 회색 띠(시안). 띠를 섹션 안쪽 맨 위에 둬서 탭으로 점프하면 띠부터 보인다.
-  const band = <View style={{ height: 8, backgroundColor: colors.surface.muted }} />;
+  const band = <View style={{ height: 8, backgroundColor: colors.dark.line }} />;
 
   // 순서(디자이너 시안 2026-10-15): 제목·사진 → 탭 → 홈(이벤트·정보·소개) → 가격 → 빈자리 → 리뷰.
   // 최상위 덩어리는 모두 Pressable — 접힌 홈 시트(onTopPress 있음)에서 어디를 눌러도 펼쳐진다.

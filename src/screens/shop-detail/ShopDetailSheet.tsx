@@ -66,7 +66,7 @@ export function ShopDetailSheet({
   // 로딩/에러: 접힘(35%) 상태에서도 보이도록 상단 배치(중앙 정렬이면 시트 아래 잘림).
   if (!shop) {
     return (
-      <View className="flex-1 bg-white">
+      <View className="flex-1 bg-dark-bg">
         {expanded && (
           <DetailHeader
             favorite={favorite}
@@ -77,21 +77,22 @@ export function ShopDetailSheet({
         )}
         {shopQuery.isError ? (
           <View className="items-center gap-3 pt-12">
-            <Text className="text-body-m font-pretendard text-gray-600">
+            <Text className="text-body-m font-pretendard text-dark-muted">
               샵 정보를 불러오지 못했어요
             </Text>
             <Pressable
+              accessibilityRole="button"
               onPress={() => shopQuery.refetch()}
               className="items-center gap-1"
               hitSlop={8}
             >
-              <RotateCcw size={20} color={colors.gray[700]} />
-              <Text className="text-body-m font-pretendard text-gray-700">다시 시도</Text>
+              <RotateCcw size={20} color={colors.dark.text} />
+              <Text className="text-body-m font-pretendard text-dark-text">다시 시도</Text>
             </Pressable>
           </View>
         ) : (
           <View className="items-center pt-12">
-            <ActivityIndicator color={colors.primary[500]} />
+            <ActivityIndicator color={colors.dark.pink} />
           </View>
         )}
       </View>
@@ -99,7 +100,7 @@ export function ShopDetailSheet({
   }
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1 bg-dark-bg">
       {expanded && (
         <DetailHeader
             favorite={favorite}
@@ -109,8 +110,8 @@ export function ShopDetailSheet({
           />
       )}
 
-      {/* 별은 항상 1개만. 풀스크린은 위 DetailHeader의 별을 쓰므로 타이틀 별을 끄고,
-          헤더가 없는 접힘(35%)에서만 타이틀 별을 노출한다(QA #58 — 중복 노출 수정). */}
+      {/* 하트는 항상 1개만. 풀스크린은 위 DetailHeader의 하트를 쓰므로 타이틀 하트를 끄고,
+          헤더가 없는 접힘(35%)에서만 타이틀 하트를 노출한다(QA #58 — 중복 노출 수정). */}
       <ShopDetailBody
         shop={shop}
         slotsReady={!slotsQuery.isPending}

@@ -20,12 +20,17 @@ export function AvailableSlots({ shopId }: { shopId: string }) {
   );
   useEffect(() => {
     let active: AbortController | null = null;
+    let loadedAt = 0;
     const load = async () => {
       active?.abort();
       const controller = new AbortController();
       active = controller;
-      setLoading(true);
-      setError(false);
+      // Background refreshes keep recently confirmed times on screen.
+      const recent = () => Date.now() - loadedAt < 300000;
+      if (!recent()) {
+        setLoading(true);
+        setError(false);
+      }
       const timeout = setTimeout(() => controller.abort(), 15000);
       try {
         const days = Array.from({ length: 3 }, (_, i) =>
@@ -39,10 +44,13 @@ export function AvailableSlots({ shopId }: { shopId: string }) {
         );
         if (!response.ok) throw new Error();
         const data = (await response.json()) as { slots: Slot[] };
-        if (active === controller && !controller.signal.aborted)
+        if (!Array.isArray(data.slots)) throw new Error();
+        if (active === controller && !controller.signal.aborted) {
           setSlots(data.slots);
+          loadedAt = Date.now();
+        }
       } catch {
-        if (active === controller) setError(true);
+        if (active === controller && !recent()) setError(true);
       } finally {
         clearTimeout(timeout);
         if (active === controller) setLoading(false);

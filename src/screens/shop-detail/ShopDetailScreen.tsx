@@ -70,26 +70,27 @@ export function ShopDetailScreen({ shopId }: Props) {
   // 로딩 / 에러 (헤더는 유지해 뒤로가기 가능).
   if (!shop) {
     return (
-      <View className="flex-1 bg-white">
+      <View className="flex-1 bg-dark-bg">
         <DetailHeader favorite={favorite} onToggleFavorite={onToggleFavorite} />
         {loginModal}
         {shopQuery.isError ? (
           <View className="flex-1 items-center justify-center gap-3">
-            <Text className="text-body-m font-pretendard text-gray-600">
+            <Text className="text-body-m font-pretendard text-dark-muted">
               샵 정보를 불러오지 못했어요
             </Text>
             <Pressable
+              accessibilityRole="button"
               onPress={() => shopQuery.refetch()}
               className="items-center gap-1"
               hitSlop={8}
             >
-              <RotateCcw size={20} color={colors.gray[700]} />
-              <Text className="text-body-m font-pretendard text-gray-700">다시 시도</Text>
+              <RotateCcw size={20} color={colors.dark.text} />
+              <Text className="text-body-m font-pretendard text-dark-text">다시 시도</Text>
             </Pressable>
           </View>
         ) : (
           <View className="flex-1 items-center justify-center">
-            <ActivityIndicator color={colors.primary[500]} />
+            <ActivityIndicator color={colors.dark.pink} />
           </View>
         )}
       </View>
@@ -97,7 +98,7 @@ export function ShopDetailScreen({ shopId }: Props) {
   }
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1 bg-dark-bg">
       <DetailHeader favorite={favorite} onToggleFavorite={onToggleFavorite} />
       {loginModal}
 

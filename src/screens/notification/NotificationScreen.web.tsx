@@ -7,6 +7,7 @@ import { useDeleteSlotAlerts, useSlotAlerts } from '@/shared/domain/notification
 import { getReadAppNewsIds, markAppNewsRead } from '@/shared/domain/notification/appNewsLocal';
 import { markShopSource, track } from '@/shared/lib/analytics';
 import { openExternal } from '@/shared/lib/openExternal';
+import { Chevron } from '../portfolio/Chevron';
 import { V2Icon } from '../portfolio/PortfolioPrimitives.web';
 import './notifications.css';
 
@@ -35,7 +36,7 @@ export function NotificationScreen() {
   const login = () => openDetail('/notifications?tab=requests', () => setTab('requests'));
   const active = (alerts.data ?? []).filter(a => a.status === 'active').length;
   return <main className="syak-notifications" style={{paddingTop:insets.top, paddingBottom:insets.bottom}}>
-    <header><button aria-label="뒤로 가기" onClick={() => router.canGoBack() ? router.back() : router.replace('/home')}>‹</button><h1>알림함</h1><V2Icon name="bell" /></header>
+    <header><button aria-label="뒤로 가기" onClick={() => router.canGoBack() ? router.back() : router.replace('/home')}><Chevron back /></button><h1>알림함</h1><V2Icon name="bell" /></header>
     <nav aria-label="알림 종류">
       <button aria-pressed={tab === 'received'} onClick={() => setTab('received')}>받은 알림</button>
       <button aria-pressed={tab === 'requests'} onClick={() => void login()}>신청 현황 {user ? active : ''}</button>

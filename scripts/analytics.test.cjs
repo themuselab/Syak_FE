@@ -183,3 +183,9 @@ test('region experiment excludes regional, photo and shop entries', () => {
   for (const path of ['?gu=강남구', '?cat=네일', '?photo=1', '?shop=1', 'shop/1.html', 'shop/1'])
     assert.equal(eligible(home + path, home), false);
 });
+test('region experiment keeps the app entry when the router moves / to /home', () => {
+  const { samePage } = load('../src/screens/portfolio/useRegionOnboarding.ts', undefined, { './portfolioRegion': {} });
+  assert.equal(samePage('/', '/home'), true);
+  assert.equal(samePage('/home', '/home'), true);
+  for (const path of ['/search', '/shop/1', '/my']) assert.equal(samePage('/', path), false);
+});

@@ -123,7 +123,7 @@ export function SlotAlertSheet({ visible, shopId, initialDayIndex = 0, onClose, 
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={{ flex: 1, backgroundColor: colors.overlay.dim }} onPress={onClose} />
       <View
-        className="bg-white"
+        className="bg-dark-bg"
         style={{
           position: 'absolute',
           left: 0,
@@ -136,14 +136,14 @@ export function SlotAlertSheet({ visible, shopId, initialDayIndex = 0, onClose, 
         }}
       >
         <View className="items-center pt-2.5">
-          <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: colors.line.handle }} />
+          <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: colors.dark.lineStrong }} />
         </View>
 
         <View className="px-5 pt-6">
-          <Text className="text-heading-l font-pretendard-semibold" style={{ color: colors.text.strong }}>
+          <Text className="text-heading-l font-pretendard-semibold" style={{ color: colors.dark.text }}>
             빈자리 알림 설정
           </Text>
-          <Text className="mt-1 text-body-m font-pretendard" style={{ color: colors.text.subtle }}>
+          <Text className="mt-1 text-body-m font-pretendard" style={{ color: colors.dark.muted }}>
             원하는 날짜와 시간에 빈자리가 생기면 알려드려요
           </Text>
         </View>
@@ -153,7 +153,7 @@ export function SlotAlertSheet({ visible, shopId, initialDayIndex = 0, onClose, 
           contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 8 }}
           showsVerticalScrollIndicator={false}
         >
-          <Text className="text-label-l font-pretendard-semibold" style={{ color: colors.text.strong }}>
+          <Text className="text-label-l font-pretendard-semibold" style={{ color: colors.dark.text }}>
             날짜 선택
           </Text>
           <View className="mt-3 flex-row gap-2">
@@ -166,19 +166,19 @@ export function SlotAlertSheet({ visible, shopId, initialDayIndex = 0, onClose, 
                   className="flex-1 items-center justify-center rounded-sm py-2.5"
                   style={{
                     borderWidth: 1,
-                    borderColor: on ? colors.primary[500] : colors.line.base,
-                    backgroundColor: on ? colors.brand.tint : colors.white,
+                    borderColor: on ? colors.dark.pink : colors.dark.lineStrong,
+                    backgroundColor: on ? colors.dark.pinkTint : colors.dark.panel,
                   }}
                 >
                   <Text
                     className="text-body-m font-pretendard-semibold"
-                    style={{ color: on ? colors.primary[500] : colors.text.strong }}
+                    style={{ color: on ? colors.dark.pink : colors.dark.text }}
                   >
                     {d.label}
                   </Text>
                   <Text
                     className="text-caption-m font-pretendard"
-                    style={{ color: on ? colors.primary[500] : colors.text.subtle }}
+                    style={{ color: on ? colors.dark.pink : colors.dark.muted }}
                   >
                     {d.md}
                   </Text>
@@ -188,10 +188,10 @@ export function SlotAlertSheet({ visible, shopId, initialDayIndex = 0, onClose, 
           </View>
 
           <View className="mt-7 flex-row items-center justify-between">
-            <Text className="text-label-l font-pretendard-semibold" style={{ color: colors.text.strong }}>
+            <Text className="text-label-l font-pretendard-semibold" style={{ color: colors.dark.text }}>
               시간 선택
             </Text>
-            <Text className="text-caption-m font-pretendard" style={{ color: colors.text.faint }}>
+            <Text className="text-caption-m font-pretendard" style={{ color: colors.dark.muted }}>
               복수 선택 가능
             </Text>
           </View>
@@ -199,14 +199,14 @@ export function SlotAlertSheet({ visible, shopId, initialDayIndex = 0, onClose, 
           <View className="mt-3" style={{ minHeight: 88 }}>
             {loading ? (
               <View className="items-center justify-center py-8">
-                <ActivityIndicator color={colors.primary[500]} />
+                <ActivityIndicator color={colors.dark.pink} />
               </View>
             ) : chips === 'closed' || chips.length === 0 ? (
               <View
                 className="items-center justify-center rounded-md py-8"
-                style={{ backgroundColor: colors.surface.muted }}
+                style={{ backgroundColor: colors.dark.panel }}
               >
-                <Text className="text-caption-m font-pretendard" style={{ color: colors.text.subtle }}>
+                <Text className="text-caption-m font-pretendard" style={{ color: colors.dark.muted }}>
                   {chips === 'closed' ? '이 날은 휴무일이에요' : '알림을 받을 수 있는 시간이 없어요'}
                 </Text>
               </View>
@@ -227,14 +227,14 @@ export function SlotAlertSheet({ visible, shopId, initialDayIndex = 0, onClose, 
                         paddingHorizontal: 14,
                         paddingVertical: 8,
                         borderWidth: 1,
-                        borderColor: on ? colors.primary[500] : disabled ? colors.gray[100] : colors.line.base,
-                        backgroundColor: on ? colors.brand.tint : disabled ? colors.gray[100] : colors.white,
+                        borderColor: on ? colors.dark.pink : disabled ? colors.dark.panel : colors.dark.lineStrong,
+                        backgroundColor: on ? colors.dark.pinkTint : disabled ? colors.dark.bg : colors.dark.panel,
                       }}
                     >
                       <Text
                         className="text-label-m font-pretendard-medium"
                         style={{
-                          color: on ? colors.primary[500] : disabled ? colors.text.disabled : colors.text.base,
+                          color: on ? colors.dark.pink : disabled ? colors.dark.hint : colors.dark.text,
                         }}
                       >
                         {c.time}
@@ -252,7 +252,7 @@ export function SlotAlertSheet({ visible, shopId, initialDayIndex = 0, onClose, 
           {create.isError && (
             <Text
               className="mb-2 text-center text-caption-m font-pretendard"
-              style={{ color: colors.status.error }}
+              style={{ color: colors.dark.error }}
             >
               알림을 신청하지 못했어요. 잠시 후 다시 시도해 주세요
             </Text>
@@ -261,21 +261,21 @@ export function SlotAlertSheet({ visible, shopId, initialDayIndex = 0, onClose, 
             onPress={submit}
             disabled={!canSubmit}
             className="h-12 items-center justify-center rounded-sm"
-            style={{ backgroundColor: canSubmit ? colors.primary[500] : colors.line.base }}
+            style={{ backgroundColor: canSubmit ? colors.primary[500] : colors.dark.panel }}
           >
             {create.isPending ? (
               <ActivityIndicator color={colors.white} />
             ) : (
               <Text
                 className="font-pretendard-semibold"
-                style={{ fontSize: 16, color: canSubmit ? colors.white : colors.text.disabled }}
+                style={{ fontSize: 16, color: canSubmit ? colors.white : colors.dark.muted }}
               >
                 빈자리 알림 받기
               </Text>
             )}
           </Pressable>
           <Pressable onPress={onClose} hitSlop={6} className="mt-3 items-center py-1">
-            <Text className="text-body-m font-pretendard" style={{ color: colors.text.muted }}>
+            <Text className="text-body-m font-pretendard" style={{ color: colors.dark.muted }}>
               나중에 할게요
             </Text>
           </Pressable>

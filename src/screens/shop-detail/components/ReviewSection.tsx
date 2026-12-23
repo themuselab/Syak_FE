@@ -13,11 +13,11 @@ type Props = {
 export function ReviewSection({ reviewCount, reviews }: Props) {
   return (
     <View className="gap-1">
-      <Text className="text-heading-m font-pretendard-semibold" style={{ color: colors.text.strong }}>
-        리뷰 <Text style={{ color: colors.text.subtle }}>{reviewCount}</Text>
+      <Text className="text-heading-m font-pretendard-semibold" style={{ color: colors.dark.text }}>
+        리뷰 <Text style={{ color: colors.dark.muted }}>{reviewCount}</Text>
       </Text>
       {reviews.length === 0 && (
-        <Text className="font-pretendard text-[14px]" style={{ color: colors.text.faint }}>
+        <Text className="font-pretendard text-[14px]" style={{ color: colors.dark.muted }}>
           리뷰를 준비 중이에요
         </Text>
       )}
@@ -26,23 +26,23 @@ export function ReviewSection({ reviewCount, reviews }: Props) {
           <View
             key={i}
             className="gap-[7px]"
-            style={{ paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: colors.line.divider }}
+            style={{ paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: colors.dark.line }}
           >
             <View className="gap-1.5">
               <Text
                 className="font-pretendard-medium text-[14px]"
-                style={{ color: colors.text.base, lineHeight: 21, letterSpacing: -0.28 }}
+                style={{ color: colors.dark.soft, lineHeight: 21, letterSpacing: -0.28 }}
               >
                 {review.text}
               </Text>
               <View className="flex-row flex-wrap gap-2">
                 {review.tags.map((tag, ti) => (
-                  <Badge key={`${tag}-${ti}`} label={tag} bg={colors.surface.mutedAlt} color={colors.text.subtleAlt} fontSize={11} />
+                  <Badge key={`${tag}-${ti}`} label={tag} bg={colors.dark.panel} color={colors.dark.muted} fontSize={11} />
                 ))}
               </View>
             </View>
             {review.date != null && (
-              <Text className="text-right font-pretendard text-[12px]" style={{ color: colors.text.mutedAlt }}>
+              <Text className="text-right font-pretendard text-[12px]" style={{ color: colors.dark.muted }}>
                 {review.date}
               </Text>
             )}

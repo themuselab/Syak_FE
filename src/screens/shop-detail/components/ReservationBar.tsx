@@ -34,13 +34,13 @@ export function ReservationBar({ shopId, isPartner, instagram, phone, route, onR
   let left: { icon: ReactNode; label: string; onPress: () => void } | null = null;
   if (instagram) {
     left = {
-      icon: <InstagramIcon size={16} color={colors.text.strong} filled />,
+      icon: <InstagramIcon size={16} color={colors.dark.text} cutout={colors.dark.panel} filled />,
       label: '둘러보기',
       onPress: () => open(instagram.url),
     };
   } else if (phone) {
     left = {
-      icon: <Phone size={16} color={colors.text.strong} fill={colors.text.strong} />,
+      icon: <Phone size={16} color={colors.dark.text} fill={colors.dark.text} />,
       label: '전화예약',
       onPress: () => {
         onReserveClick?.('phone');
@@ -51,12 +51,12 @@ export function ReservationBar({ shopId, isPartner, instagram, phone, route, onR
 
   return (
     <View
-      className="absolute bottom-0 left-0 right-0 bg-white"
+      className="absolute bottom-0 left-0 right-0 bg-dark-bg"
       style={{
         borderTopLeftRadius: 20,
         borderTopRightRadius: 20,
         borderTopWidth: 1,
-        borderTopColor: colors.line.divider,
+        borderTopColor: colors.dark.line,
         paddingTop: 12,
         paddingHorizontal: 16,
         paddingBottom: insets.bottom + 12,
@@ -65,12 +65,13 @@ export function ReservationBar({ shopId, isPartner, instagram, phone, route, onR
       <View className="flex-row gap-2">
         {left && (
           <Pressable
+            accessibilityRole="button"
             onPress={left.onPress}
-            className="flex-row items-center justify-center gap-1.5 rounded-sm border"
-            style={{ flex: 1, height: 48, borderColor: colors.line.base }}
+            className="flex-row items-center justify-center gap-1.5 rounded-sm"
+            style={{ flex: 1, height: 48, backgroundColor: colors.dark.panel }}
           >
             {left.icon}
-            <Text className="text-label-l font-pretendard-semibold" style={{ color: colors.text.strong }}>
+            <Text className="text-label-l font-pretendard-semibold" style={{ color: colors.dark.text }}>
               {left.label}
             </Text>
           </Pressable>
@@ -78,13 +79,14 @@ export function ReservationBar({ shopId, isPartner, instagram, phone, route, onR
 
         {route ? (
           <Pressable
+            accessibilityRole="button"
             onPress={() => {
               cta.onInteraction();
               onReserveClick?.(route.type);
               open(route.value);
             }}
             className="flex-row items-center justify-center gap-2 rounded-sm"
-            style={{ flex: 2, height: 48, backgroundColor: colors.social.naver }}
+            style={{ flex: 2, height: 48, backgroundColor: colors.social.naverBooking }}
           >
             <Text className="text-label-l font-pretendard-semibold" style={{ color: colors.white }}>
               {route.type === 'naver' ? (cta.label ?? '네이버 예약') : route.label}
@@ -94,9 +96,9 @@ export function ReservationBar({ shopId, isPartner, instagram, phone, route, onR
         ) : (
           <View
             className="items-center justify-center rounded-sm"
-            style={{ flex: 2, height: 48, backgroundColor: colors.surface.muted }}
+            style={{ flex: 2, height: 48, backgroundColor: colors.dark.panel }}
           >
-            <Text className="text-body-m font-pretendard" style={{ color: colors.text.subtle }}>
+            <Text className="text-body-m font-pretendard" style={{ color: colors.dark.muted }}>
               네이버 예약이 불가한 샵이에요
             </Text>
           </View>

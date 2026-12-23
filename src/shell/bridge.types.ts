@@ -50,7 +50,9 @@ export type ShellMessage =
   // 앱이 켜져 있을 때 푸시가 도착 → 알림 목록 새로고침
   | { kind: 'event'; event: 'pushReceived' }
   // 안드로이드 물리 뒤로가기 → 웹이 오버레이 닫기/화면 뒤로/종료를 정하고 같은 id로 backHandled를 보낸다
-  | { kind: 'event'; event: 'hardwareBack'; id: string };
+  | { kind: 'event'; event: 'hardwareBack'; id: string }
+  // 검색 탭 네이티브 광고가 화면 상단(상태바 포함)을 차지하는지. 이전 셸은 보내지 않는다(__SYAK_ADFIT_COLLAPSE__로 구분)
+  | { kind: 'event'; event: 'searchAd'; visible: boolean };
 
 // 셸이 페이지 로드 전에 심어주는 정보(window.__SYAK_SHELL__)
 export type ShellInfo = {

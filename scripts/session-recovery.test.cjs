@@ -27,3 +27,35 @@ for(const [status,expected] of [[503,'INTERNAL_ERROR'],[429,'INTERNAL_ERROR'],[0
  assert.equal(count,1);
  });
 }
+function store(getMe){
+ return load('src/shared/domain/auth/auth.store.ts',{'../user/user.api':{getMe},zustand:{create:init=>{
+  let state;const subs=[];const set=patch=>{const old=state;state={...state,...patch};subs.forEach(fn=>fn(state,old));};
+  state=init(set,()=>state);return {getState:()=>state,subscribe:fn=>subs.push(fn)};
+ }}}).useAuthStore;
+}
+test('a transient failure keeps a signed-in user; a confirmed 401 does not',async()=>{
+ let result=async()=>({id:'1'});
+ const auth=store(()=>result());
+ result=async()=>{throw {status:503};};
+ assert.equal(await auth.getState().ensureSession(),null);assert.equal(auth.getState().status,'error');
+ result=async()=>({id:'1'});
+ assert.equal((await auth.getState().ensureSession()).id,'1');
+ result=async()=>{throw {status:0};};
+ assert.equal((await auth.getState().ensureSession(true)).id,'1');assert.equal(auth.getState().status,'authenticated');
+ result=async()=>{throw {status:401};};
+ assert.equal(await auth.getState().ensureSession(true),null);assert.equal(auth.getState().status,'guest');
+});
+test('account changes clear the previous account cache and dead sessions sign out',()=>{
+ const errors=load('src/shared/api/errors.ts',{});
+ const auth=store(async()=>null);const removed=[];let onError;
+ class QueryCache{constructor(options){onError=options.onError;}}
+ class QueryClient{removeQueries({queryKey}){removed.push(queryKey[0]);}}
+ const replaced=[];
+ load('src/shared/lib/queryClient.ts',{'@tanstack/react-query':{QueryCache,QueryClient,MutationCache:QueryCache},
+  'expo-router':{router:{replace:path=>replaced.push(path)}},'@/shared/api/errors':errors,'@/shared/domain/auth/auth.store':{useAuthStore:auth}});
+ const {setUser}=auth.getState();
+ setUser({id:'a'});setUser({id:'a',nickname:'x'});assert.deepEqual(removed,[]);
+ setUser({id:'b'});assert.deepEqual(removed,['favorites','notifications','user']);
+ onError(new errors.ApiError(401,{code:'AUTH_UNAUTHORIZED',message:''}));
+ assert.equal(auth.getState().user,null);assert.deepEqual(replaced,[]);
+});

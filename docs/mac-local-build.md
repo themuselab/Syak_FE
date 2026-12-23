@@ -80,11 +80,14 @@ eas build --platform ios --profile production --local
 ## 7. 제출
 
 ```bash
-eas submit --platform ios --profile production --path ./<생성된>.ipa
+npm run submit:ios -- --path ./<생성된>.ipa
 ```
 
-- Apple **앱 전용 암호**를 물으면 입력(계정 보관처에서 확인).
-  비대화형으로 하려면 `EXPO_APPLE_APP_SPECIFIC_PASSWORD` 환경변수로 주입.
+- Apple **앱 전용 암호**(영문 16자, `xxxx-xxxx-xxxx-xxxx`)는 레포 밖의 **`~/.config/syak/eas.env`** 에
+  `EXPO_APPLE_APP_SPECIFIC_PASSWORD` 로 보관한다. `submit:ios` 스크립트가 이 파일을 읽어 주입한다.
+- 레포 안에 `.env*` 이름으로 두지 않는다. Metro가 읽다가 오류 메시지에 암호를 출력한다. 새 PC에서는 직접 만들고, **암호 값을 문서나 커밋에 적지 않는다.**
+- 암호를 잃어버리면 appleid.apple.com → 로그인 및 보안 → 앱 전용 암호에서 새로 발급한다.
+- EAS 로그인(`eas login`)은 이 암호와 별개로 필요하다.
 - 업로드 후 Apple 처리에 5~10분.
 
 ## 8. App Store Connect 마무리

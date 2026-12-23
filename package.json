@@ -59,7 +59,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test:analytics": "node scripts/analytics.test.cjs"
+    "test:analytics": "node scripts/analytics.test.cjs",
+    "submit:ios": "set -a && . \"$HOME/.config/syak/eas.env\" && set +a && npx eas-cli submit --platform ios --profile production"
   },
   "private": true,
   "expo": {

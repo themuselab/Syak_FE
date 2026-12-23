@@ -24,7 +24,7 @@ export function WithdrawConfirmModal({ visible, onClose, onConfirm, confirming }
         {/* 카드 탭은 닫힘 전파 차단 */}
         <Pressable
           onPress={() => {}}
-          className="w-full rounded-[20px] bg-white"
+          className="w-full rounded-[20px] bg-dark-panel"
           style={{
             paddingTop: 20,
             paddingRight: 20,
@@ -36,20 +36,20 @@ export function WithdrawConfirmModal({ visible, onClose, onConfirm, confirming }
         >
           <View className="gap-2">
             <View className="flex-row justify-end">
-              <Pressable onPress={onClose} hitSlop={8} className="p-[5px]">
-                <X size={20} color={colors.text.muted} />
+              <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="닫기" className="p-[5px]">
+                <X size={20} color={colors.dark.muted} />
               </Pressable>
             </View>
             <View className="gap-2">
               <Text
                 className="text-center font-pretendard-semibold"
-                style={{ fontSize: 18, color: colors.text.strong }}
+                style={{ fontSize: 18, color: colors.dark.text }}
               >
                 계정을 탈퇴하시겠어요?
               </Text>
               <Text
                 className="text-center font-pretendard"
-                style={{ fontSize: 14, lineHeight: 20, color: colors.text.muted }}
+                style={{ fontSize: 14, lineHeight: 20, color: colors.dark.muted }}
               >
                 예약 내역, 즐겨찾기, 취소석 알림에 관한 모든 내용이 삭제되며 복구할 수 없어요
               </Text>
@@ -68,7 +68,7 @@ export function WithdrawConfirmModal({ visible, onClose, onConfirm, confirming }
             <Pressable onPress={onConfirm} disabled={confirming} hitSlop={8}>
               <Text
                 className="text-center font-pretendard"
-                style={{ fontSize: 14, color: colors.text.muted, opacity: confirming ? 0.4 : 1 }}
+                style={{ fontSize: 14, color: colors.dark.muted, opacity: confirming ? 0.4 : 1 }}
               >
                 계정 탈퇴
               </Text>

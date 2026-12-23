@@ -67,6 +67,8 @@ export const ShopBottomSheet = forwardRef<ShopBottomSheetRef, Props>(function Sh
   const setActiveFilter = useHomeFilterStore((s) => s.setActiveFilter);
 
   const focused = selectedShop != null;
+  // 샵 상세 본문이 다크라 손잡이 줄 배경도 맞춘다.
+  const darkSheet = focused && !activeFilter;
   // 포커스 접힘 높이는 디자인 285/812 ≈ 35%(euK3A), 확장은 100% 풀스크린(의도된 동작).
   // 목록 모드 3단: 최소(핸들+칩바만, QA #54) / 기본 40%(디자인) / 최대 = 검색바 바로 아래(QA #50).
   // 기본값은 40% 그대로 두고 "더 내릴 수 있는" 단만 추가한 것 — 첫 진입 화면은 변하지 않는다.
@@ -172,8 +174,9 @@ export const ShopBottomSheet = forwardRef<ShopBottomSheetRef, Props>(function Sh
       keyboardBlurBehavior="restore"
       // 풀스크린에선 핸들을 숨기고 라운드를 없애 라우트 상세 화면과 동일하게 보이게.
       handleComponent={expanded ? null : undefined}
-      handleIndicatorStyle={{ backgroundColor: colors.line.handle, width: 40, height: 5 }}
+      handleIndicatorStyle={{ backgroundColor: darkSheet ? colors.dark.lineStrong : colors.line.handle, width: 40, height: 5 }}
       backgroundStyle={{
+        backgroundColor: darkSheet ? colors.dark.bg : colors.white,
         borderTopLeftRadius: expanded ? 0 : activeFilter ? 20 : 28,
         borderTopRightRadius: expanded ? 0 : activeFilter ? 20 : 28,
       }}

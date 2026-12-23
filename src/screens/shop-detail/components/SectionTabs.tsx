@@ -20,10 +20,10 @@ type Props = {
   onPressTab: (key: TabKey) => void;
 };
 
-// 섹션 탭 바. 스크롤스파이용 — 활성 탭 밑줄 + 핑크 텍스트. 상단 sticky.
+// 섹션 탭 바. 스크롤스파이용 — 활성 탭 흰 밑줄 + 흰 글자. 상단 sticky.
 export function SectionTabs({ active, onPressTab }: Props) {
   return (
-    <View className="flex-row border-b bg-white px-5" style={{ borderColor: colors.line.divider }}>
+    <View className="flex-row border-b bg-dark-bg px-5" style={{ borderColor: colors.dark.line }}>
       {TABS.map((tab) => {
         const isActive = tab.key === active;
         return (
@@ -32,6 +32,8 @@ export function SectionTabs({ active, onPressTab }: Props) {
           <View key={tab.key} style={{ flex: 1 }}>
             <TouchableOpacity
               onPress={() => onPressTab(tab.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isActive }}
               hitSlop={{ top: 6, bottom: 6 }}
               style={{
                 width: '100%',
@@ -40,13 +42,13 @@ export function SectionTabs({ active, onPressTab }: Props) {
                 padding: 8,
                 borderBottomWidth: 2,
                 marginBottom: -1,
-                borderBottomColor: isActive ? colors.primary[500] : 'transparent',
+                borderBottomColor: isActive ? colors.dark.text : 'transparent',
               }}
             >
               <Text
                 className="font-pretendard-medium text-[16px]"
                 numberOfLines={1}
-                style={{ color: isActive ? colors.primary[500] : colors.text.subtle, letterSpacing: -0.32 }}
+                style={{ color: isActive ? colors.dark.text : colors.dark.muted, letterSpacing: -0.32 }}
               >
                 {tab.label}
               </Text>

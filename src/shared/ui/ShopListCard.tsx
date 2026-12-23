@@ -1,4 +1,4 @@
-import { Bell, Clock, Star } from 'lucide-react-native';
+import { Bell, Clock, Heart } from 'lucide-react-native';
 import { Fragment } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -94,12 +94,12 @@ export function ShopListCard({
     </View>
   );
 
-  const star = (
+  const heart = (
     <Pressable onPress={onToggleFavorite} hitSlop={8}>
-      <Star
+      <Heart
         size={24}
-        color={shop.favorite ? colors.accent.favorite : colors.gray[300]}
-        fill={shop.favorite ? colors.accent.favorite : 'transparent'}
+        color={shop.favorite ? colors.primary[500] : colors.gray[300]}
+        fill={shop.favorite ? colors.primary[500] : 'transparent'}
       />
     </Pressable>
   );
@@ -140,7 +140,7 @@ export function ShopListCard({
           </View>
           {metaRow}
         </View>
-        {star}
+        {heart}
       </Pressable>
     );
   }
@@ -160,7 +160,7 @@ export function ShopListCard({
           {metaRow}
         </View>
 
-        {star}
+        {heart}
       </View>
 
       <TodaySlotsRow

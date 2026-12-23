@@ -139,11 +139,30 @@ const accent = {
   location: '#007AFF',     // 내 위치 파랑 (= colors.myLocation)
 };
 
+// 다크 화면(샵 상세·계정 관리) 의미 색. 웹의 --syak-* 와 같은 회색 스케일(consumer)에서 고른다.
+// 괄호는 bg / panel 위 명도 대비 — 글자는 4.5 이상인 조합만 쓴다.
+const dark = {
+  bg: colors.gray[900],
+  panel: colors.gray[800],
+  input: colors.gray[700],
+  text: colors.gray[50],     // 14.6 / 10.9
+  soft: colors.gray[300],    // 11.9 / 8.8
+  muted: '#ADB5BD',          // 7.4 / 5.6
+  hint: colors.gray[500],    // 4.6 / 3.5 — bg 위에서만 글자로 쓴다
+  line: colors.gray[800],
+  lineStrong: colors.gray[700],
+  pink: '#ff8fb3',           // 7.2 / 5.4 — 글자용. primary[500]은 다크에서 3.4라 버튼 배경·아이콘에만
+  pinkTint: '#cf3d7026',
+  open: '#51cf66',           // 7.7 / 5.7
+  error: '#ff8787',          // 6.7 / 5.0
+};
+
 // 소셜 로그인 버튼 (각 사 브랜드 규정 색 — 임의 변경 금지)
 const social = {
   kakao: '#ffee01',
   kakaoText: '#3c1e1e',
   naver: '#00de5a',
+  naverBooking: '#03A94D', // 샵 상세 "네이버 예약" 버튼(디자이너 요청 2026-12). 웹은 syak/src/index.css --shop-naver
 };
 
 // 온보딩(스플래시·로그인) — 디자이너 시안 2026-10-15에서 추출
@@ -210,7 +229,7 @@ module.exports = {
     'glass-shadow': 'inset 0 1px 1px rgba(255,255,255,.32), inset 0 -1px 1px rgba(255,255,255,.08), 0 6px 24px rgba(0,0,0,.12)',
     font: "Pretendard,'Pretendard-Regular',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif",
   },
-  colors: { ...colors, text, line, surface, brand, status, accent, social, overlay, onboarding },
+  colors: { ...colors, text, line, surface, brand, status, accent, dark, social, overlay, onboarding },
   fontFamily,
   fontSize,
   borderRadius,

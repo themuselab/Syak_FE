@@ -82,6 +82,7 @@ export function WebViewShell({ url }: Props) {
   const [webKey, setWebKey] = useState(0);
   const loadingDocument = useRef(true);
   const recoveryCount = useRef(0);
+  const lastRecovery = useRef(0);
   const currentUrl = useRef(url);
   const socialLoginPending = useRef(false);
   const reload = useCallback(() => {
@@ -93,6 +94,9 @@ export function WebViewShell({ url }: Props) {
   }, []);
   const recover = useCallback(() => {
     if (AppState.currentState !== 'active') return;
+    // 연달아 죽을 때만 실패 화면으로 간다. 오래 켜 둔 앱이 가끔 정리되는 것은 매번 되살린다.
+    if (Date.now() - lastRecovery.current > 60000) recoveryCount.current = 0;
+    lastRecovery.current = Date.now();
     if (recoveryCount.current++ < 2) reload();
     else setFailed(true);
   }, [reload]);
@@ -126,6 +130,7 @@ export function WebViewShell({ url }: Props) {
   const probe = useMemo(() => createResumeProbe(
     () => firstLoaded && !failed && !loadingDocument.current && !socialLoginPending.current ? webRef.current : null,
     recover,
+    () => AppState.currentState === 'active',
   ), [firstLoaded, failed, recover]);
   useEffect(() => {
     const subscription = AppState.addEventListener('change', probe.change);
@@ -156,6 +161,12 @@ export function WebViewShell({ url }: Props) {
       `window.__syakBridge && window.__syakBridge.receive(${JSON.stringify(msg)}); true;`,
     );
   }, []);
+
+  // 검색 광고가 상단 영역을 차지하는지 웹에 알린다(차지하면 웹은 상태바 여백을 뺀다).
+  const onSearchAdVisible = useCallback(
+    (visible: boolean) => send({ kind: 'event', event: 'searchAd', visible }),
+    [send],
+  );
 
   // 앱이 켜진 상태의 알림: 누르면 해당 화면으로, 도착하면 웹이 알림 목록을 새로고침.
   useEffect(() => {
@@ -285,7 +296,7 @@ export function WebViewShell({ url }: Props) {
     version: Constants.expoConfig?.version ?? '0',
     insets: { top: insets.top, bottom: insets.bottom, left: insets.left, right: insets.right },
   };
-  const beforeLoad = `window.__SYAK_ADFIT__ = ${Platform.OS === 'ios'}; window.__SYAK_SHELL__ = ${JSON.stringify(info)}; true;`;
+  const beforeLoad = `window.__SYAK_ADFIT__ = ${Platform.OS === 'ios'}; window.__SYAK_ADFIT_COLLAPSE__ = true; window.__SYAK_SHELL__ = ${JSON.stringify(info)}; true;`;
   // 앱처럼: 페이지 확대(핀치 줌) 끄기. 지도 확대는 지도가 직접 처리한다.
   const afterLoad = `(function(){var m=document.querySelector('meta[name=viewport]');
     if(m){m.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');}})(); true;`;
@@ -332,7 +343,7 @@ export function WebViewShell({ url }: Props) {
           />}
         </View>
       </Modal>
-      {searchAd && firstLoaded && !ownerUrl && Platform.OS === 'ios' && <SearchAd top={insets.top} />}
+      {searchAd && firstLoaded && !ownerUrl && Platform.OS === 'ios' && <SearchAd top={insets.top} onVisible={onSearchAdVisible} />}
       {startUrl && (
         <WebView
           key={webKey}
@@ -362,8 +373,8 @@ export function WebViewShell({ url }: Props) {
           setSupportMultipleWindows={false}
           contentInsetAdjustmentBehavior="never"
           style={{ backgroundColor: colors.gray[900] }}
-          onContentProcessDidTerminate={recover}
-          onRenderProcessGone={recover}
+          onContentProcessDidTerminate={probe.terminated}
+          onRenderProcessGone={probe.terminated}
           onLoadStart={() => { setSearchAd(false); loadingDocument.current = true; probe.cancel(); }}
           onLoadEnd={() => { loadingDocument.current = false; probe.cancel(); setFirstLoaded(true); }}
           onError={() => setFailed(true)}

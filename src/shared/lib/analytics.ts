@@ -16,6 +16,9 @@ const delivery = createAnalyticsDelivery({
 });
 
 export const decideNaverCta = (signal: AbortSignal) => delivery.decideNaverCta(signal);
+/** 지역 온보딩 실험 키. 비어 있으면 실험 없이 A(자율 선택)로 동작한다. docs/hackle-growth.md */
+export const regionExperimentKey = Number(process.env.EXPO_PUBLIC_HACKLE_REGION_EXPERIMENT_KEY) || undefined;
+export const decideRegionOnboarding = delivery.decideRegionOnboarding;
 
 // GA4 계측 — 웹 빌드(app.themuselab.kr)가 gtag로 보낸다. 앱(iOS/Android)도 그 웹을 웹뷰로 띄우므로
 // 같은 코드가 셸 안에서 돌고, `platform` 파라미터로 web/ios/android를 나눈다. 속성은 소비자 웹(www)과

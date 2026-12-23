@@ -42,3 +42,20 @@ test('recover a genuinely unresponsive renderer once after retry', t => {
   t.mock.timers.tick(5000);
   assert.equal(count(), 1);
 });
+test('a renderer killed in the background reloads as soon as the app returns', t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
+  let active = false;
+  const recover = t.mock.fn();
+  const view = {injectJavaScript() {}};
+  const probe = createResumeProbe(() => view, recover, () => active);
+  probe.change('background');
+  probe.terminated();
+  assert.equal(recover.mock.callCount(), 0);
+  active = true;
+  probe.change('active');
+  assert.equal(recover.mock.callCount(), 1);
+  t.mock.timers.tick(12000);
+  assert.equal(recover.mock.callCount(), 1);
+  probe.terminated();
+  assert.equal(recover.mock.callCount(), 2);
+});

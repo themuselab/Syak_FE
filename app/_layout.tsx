@@ -27,7 +27,20 @@ function handlePushOpen(path: string) {
 }
 
 export default function RootLayout() {
-  useEffect(() => { void useAuthStore.getState().ensureSession(); }, []);
+  useEffect(() => {
+    void useAuthStore.getState().ensureSession();
+    // 오프라인·서버 오류로 세션을 확인하지 못했으면, 연결되거나 앱으로 돌아왔을 때 다시 확인한다.
+    const recover = () => {
+      const { status, ensureSession } = useAuthStore.getState();
+      if (status === 'error' && document.visibilityState === 'visible') void ensureSession();
+    };
+    window.addEventListener('online', recover);
+    document.addEventListener('visibilitychange', recover);
+    return () => {
+      window.removeEventListener('online', recover);
+      document.removeEventListener('visibilitychange', recover);
+    };
+  }, []);
   // 웹 화면 전용 루트(네이티브 앱은 index.native.tsx → 웹뷰 셸). 푸시 등록은 셸 안의 웹이 셸에 토큰을 받아 한다.
   usePushSetup({ enabled: true });
 

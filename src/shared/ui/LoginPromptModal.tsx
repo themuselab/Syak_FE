@@ -36,12 +36,12 @@ export function LoginPromptModal({ visible, onClose, onPressLogin }: Props) {
         {/* 카드 탭은 닫힘 전파 차단 */}
         <Pressable
           onPress={() => {}}
-          className="w-full items-center rounded-lg bg-white"
+          className="w-full items-center rounded-lg bg-dark-panel"
           style={{ paddingTop: 20, paddingHorizontal: 20, paddingBottom: 16, ...shadow.modal }}
         >
           <View className="w-full flex-row justify-end">
             <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="닫기" className="p-1">
-              <X size={20} color={colors.text.muted} />
+              <X size={20} color={colors.dark.muted} />
             </Pressable>
           </View>
 
@@ -49,10 +49,10 @@ export function LoginPromptModal({ visible, onClose, onPressLogin }: Props) {
 
           <Text
             className="mt-3 text-center font-pretendard-semibold"
-            style={{ fontSize: 18, lineHeight: 26, color: colors.text.strong }}
+            style={{ fontSize: 18, lineHeight: 26, color: colors.dark.text }}
           >
             {'로그인하고\n'}
-            <Text style={{ color: colors.primary[500] }}>샥</Text>을 이용해보세요!
+            <Text style={{ color: colors.dark.pink }}>샥</Text>을 이용해보세요!
           </Text>
 
           <Pressable
@@ -66,7 +66,7 @@ export function LoginPromptModal({ visible, onClose, onPressLogin }: Props) {
           </Pressable>
 
           <Pressable onPress={onClose} hitSlop={6} className="mt-3 py-1">
-            <Text className="text-body-m font-pretendard" style={{ color: colors.text.muted }}>
+            <Text className="text-body-m font-pretendard" style={{ color: colors.dark.muted }}>
               나중에 할게요
             </Text>
           </Pressable>

@@ -36,8 +36,8 @@ export function NicknameScreen() {
   };
 
   return (
-    <View className="flex-1 bg-white">
-      <BackHeader title="닉네임" />
+    <View className="flex-1 bg-dark-bg">
+      <BackHeader title="닉네임" dark />
       {!isLoggedIn ? (
         <LoginRequired />
       ) : (
@@ -45,10 +45,10 @@ export function NicknameScreen() {
           className="flex-1"
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-          <View className="flex-1" style={{ paddingHorizontal: 20 }}>
+          <View className="flex-1" style={{ paddingHorizontal: 20, paddingTop: 16 }}>
             <Text
               className="font-pretendard-medium"
-              style={{ fontSize: 14, color: colors.text.subtle }}
+              style={{ fontSize: 14, color: colors.dark.muted }}
             >
               샥에서 사용할 닉네임을 입력해주세요
             </Text>
@@ -68,15 +68,15 @@ export function NicknameScreen() {
                     onChangeText={onChange}
                     onBlur={onBlur}
                     placeholder="닉네임"
-                    placeholderTextColor={colors.text.placeholder}
+                    placeholderTextColor={colors.dark.muted}
                     maxLength={20}
                     autoFocus
-                    className="rounded-sm bg-white font-pretendard"
+                    className="rounded-sm bg-dark-panel font-pretendard"
                     style={{
                       fontSize: 16,
-                      color: colors.text.strong,
+                      color: colors.dark.text,
                       borderWidth: 1,
-                      borderColor: colors.line.base,
+                      borderColor: colors.dark.hint,
                       paddingTop: 10,
                       paddingRight: 12,
                       paddingBottom: 10,
@@ -86,7 +86,7 @@ export function NicknameScreen() {
                 )}
               />
               {updateMe.isError && (
-                <Text className="font-pretendard-medium" style={{ fontSize: 13, color: colors.status.error }}>
+                <Text className="font-pretendard-medium" style={{ fontSize: 13, color: colors.dark.error }}>
                   닉네임 저장에 실패했어요 — 잠시 후 다시 시도해 주세요
                 </Text>
               )}

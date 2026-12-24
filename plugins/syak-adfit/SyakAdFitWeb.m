@@ -2,16 +2,16 @@
 #import <AppTrackingTransparency/AppTrackingTransparency.h>
 #import <WebKit/WebKit.h>
 #import <AdFitSDK/AdFitSDK-Swift.h>
-#if __has_include(<SyakAdFit/SyakAdFit-Swift.h>)
-#import <SyakAdFit/SyakAdFit-Swift.h>
-#else
-#import "SyakAdFit-Swift.h"
-#endif
+
+// AdFit.unRegister(webView:)는 Swift 전용이다. SDK가 빌드 서버보다 새 Xcode로 만들어져 Swift에서 import하면
+// 컴파일이 안 되므로, 고정한 SDK(AdFitSDK.podspec의 commit)의 심볼을 Swift 호출 규약으로 직접 부른다.
+__attribute__((swiftcall)) extern void SyakAdFitUnregister(
+    WKWebView *webView, __attribute__((swift_context)) Class adFit)
+    __asm__("_$s8AdFitSDK0aB0C10unRegister7webViewySo05WKWebG0C_tFZ");
 
 // 웹뷰 안의 홈 피드 광고(AdFit HybridAd). 추적을 허용한 사용자의 소비자 화면 웹뷰만 SDK에 등록한다.
 @interface SyakAdFitWeb : NSObject <RCTBridgeModule>
 @property(nonatomic, weak) WKWebView *registered;
-@property(nonatomic, copy) NSArray<NSString *> *sources;
 @end
 
 @implementation SyakAdFitWeb
@@ -52,11 +52,7 @@ RCT_EXPORT_METHOD(prepare:(NSString *)origin
       WKWebView *webView = status == ATTrackingManagerAuthorizationStatusAuthorized ? FindConsumerWebView(host) : nil;
       if (!webView) { resolve(@NO); return; }
       [self registerWebView:webView];
-      // SDK가 넣는 스크립트는 다음 문서부터 실행된다. 이미 열린 화면에서도 쓰도록 지금 한 번 실행한다.
-      NSString *source = [[self.sources componentsJoinedByString:@"\n;"] stringByAppendingString:@"\n;!!window.kakaoAdFitWebView"];
-      [webView evaluateJavaScript:source completionHandler:^(id result, NSError *error) {
-        resolve(@(!error && [result isKindOfClass:NSNumber.class] && [result boolValue]));
-      }];
+      [self activate:webView until:[NSDate dateWithTimeIntervalSinceNow:3] resolver:resolve];
     });
   }];
 }
@@ -66,15 +62,28 @@ RCT_EXPORT_METHOD(prepare:(NSString *)origin
   // 같은 웹뷰를 두 번 등록하면 같은 이름의 메시지 처리기가 겹쳐 앱이 종료된다.
   if (previous == webView) return;
   // 셸이 웹뷰를 새로 만든 경우(복구): 이전 웹뷰는 해제해야 메모리에서 내려간다.
-  if (previous) [SyakAdFitRegistry unregister:previous];
-  WKUserContentController *controller = webView.configuration.userContentController;
-  NSArray<WKUserScript *> *before = [controller.userScripts copy];
-  [AdFit registerWithWebView:webView];
-  NSMutableArray<NSString *> *sources = [NSMutableArray array];
-  for (WKUserScript *script in controller.userScripts) {
-    if (![before containsObject:script]) [sources addObject:script.source];
-  }
+  if (previous) SyakAdFitUnregister(previous, AdFit.class);
   self.registered = webView;
-  self.sources = sources;
+  [AdFit registerWithWebView:webView];
+}
+
+// 등록은 SDK 안에서 비동기로 끝나고, SDK가 넣는 스크립트는 다음 문서부터 실행된다.
+// 스크립트가 들어올 때까지 기다렸다가 이미 열려 있는 화면에서도 한 번 실행한다.
+- (void)activate:(WKWebView *)webView until:(NSDate *)deadline resolver:(RCTPromiseResolveBlock)resolve {
+  NSMutableArray<NSString *> *sources = [NSMutableArray array];
+  for (WKUserScript *script in webView.configuration.userContentController.userScripts) {
+    if ([script.source containsString:@"window.kakaoAdFitWebView"]) [sources addObject:script.source];
+  }
+  if (!sources.count) {
+    if (deadline.timeIntervalSinceNow <= 0) { resolve(@NO); return; }
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 50 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+      [self activate:webView until:deadline resolver:resolve];
+    });
+    return;
+  }
+  [sources addObject:@"!!window.kakaoAdFitWebView"];
+  [webView evaluateJavaScript:[sources componentsJoinedByString:@"\n;"] completionHandler:^(id result, NSError *error) {
+    resolve(@(!error && [result isKindOfClass:NSNumber.class] && [result boolValue]));
+  }];
 }
 @end

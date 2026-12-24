@@ -18,6 +18,9 @@ export type ShellRequest =
   | { type: 'togglePushPermission'; next: boolean }
   | { type: 'getPushToken' }
   | { type: 'openSettings' }
+  // 홈 피드 광고 준비(추적 동의 확인 + 웹뷰를 AdFit SDK에 등록). true일 때만 웹이 광고를 요청한다.
+  // window.__SYAK_ADFIT_FEED__가 없는 이전 셸에는 보내지 않는다.
+  | { type: 'prepareFeedAds' }
   | { type: 'openExternal'; url: string }
   // hardwareBack 이벤트 처리 결과. exit=true면 셸이 앱을 종료한다(웹에 닫을 것도 돌아갈 곳도 없음).
   | { type: 'backHandled'; id: string; exit: boolean };
@@ -32,6 +35,7 @@ export type ShellResponseData = {
   togglePushPermission: boolean;
   getPushToken: { token: string; deviceId: string } | null;
   openSettings: null;
+  prepareFeedAds: boolean;
   openExternal: null;
   backHandled: null;
 };

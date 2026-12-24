@@ -3,7 +3,7 @@ import { createResumeProbe } from './resumeProbe';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, AppState, BackHandler, Image, Linking, Platform, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, AppState, BackHandler, Image, Linking, NativeModules, Platform, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
@@ -33,6 +33,10 @@ import { getPushTokenForShell, pathFromNotificationData } from './nativePush';
 
 type Props = { url: string };
 
+// 홈 피드 광고용 네이티브 모듈(iOS 전용, plugins/syak-adfit). 없으면 웹이 안내 카드를 유지한다.
+const adFitWeb: { prepare(origin: string): Promise<boolean> } | undefined =
+  Platform.OS === 'ios' ? (NativeModules.SyakAdFitWeb ?? undefined) : undefined;
+
 // 뒤로가기를 웹에 넘긴 뒤 응답을 기다리는 시간. 넘으면 웹이 못 받은 것으로 보고 셸이 직접 처리한다.
 const BACK_REPLY_TIMEOUT_MS = 800;
 
@@ -45,7 +49,7 @@ function socialErrorKind(e: unknown) {
 }
 
 // 웹의 요청을 네이티브 기능으로 처리한다.
-async function handle(request: ShellRequest): Promise<unknown> {
+async function handle(request: ShellRequest, origin: string): Promise<unknown> {
   switch (request.type) {
     case 'socialLogin':
       return getSocialToken(request.provider);
@@ -64,6 +68,8 @@ async function handle(request: ShellRequest): Promise<unknown> {
     case 'openSettings':
       await Linking.openSettings().catch(() => {});
       return null;
+    case 'prepareFeedAds':
+      return (await adFitWeb?.prepare(origin)) ?? false;
     case 'openExternal':
       await Linking.openURL(request.url).catch(() => {});
       return null;
@@ -255,7 +261,7 @@ export function WebViewShell({ url }: Props) {
         probe.cancel();
       }
       try {
-        const data = await handle(envelope.request);
+        const data = await handle(envelope.request, origin);
         send({ kind: 'response', id: envelope.id, ok: true, data: data ?? null });
       } catch (err) {
         const kind = envelope.request.type === 'socialLogin' ? socialErrorKind(err) : 'failed';
@@ -296,7 +302,7 @@ export function WebViewShell({ url }: Props) {
     version: Constants.expoConfig?.version ?? '0',
     insets: { top: insets.top, bottom: insets.bottom, left: insets.left, right: insets.right },
   };
-  const beforeLoad = `window.__SYAK_ADFIT__ = ${Platform.OS === 'ios'}; window.__SYAK_ADFIT_COLLAPSE__ = true; window.__SYAK_SHELL__ = ${JSON.stringify(info)}; true;`;
+  const beforeLoad = `window.__SYAK_ADFIT__ = ${Platform.OS === 'ios'}; window.__SYAK_ADFIT_COLLAPSE__ = true; window.__SYAK_ADFIT_FEED__ = ${!!adFitWeb}; window.__SYAK_SHELL__ = ${JSON.stringify(info)}; true;`;
   // 앱처럼: 페이지 확대(핀치 줌) 끄기. 지도 확대는 지도가 직접 처리한다.
   const afterLoad = `(function(){var m=document.querySelector('meta[name=viewport]');
     if(m){m.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');}})(); true;`;
@@ -371,6 +377,9 @@ export function WebViewShell({ url }: Props) {
           // 시스템 글꼴 크기 설정이 레이아웃을 깨지 않게(안드로이드)
           textZoom={100}
           setSupportMultipleWindows={false}
+          // 동영상 광고가 전체 화면으로 튀지 않고 카드 안에서 재생되게 한다(AdFit HybridAd 필수 설정).
+          allowsInlineMediaPlayback
+          mediaPlaybackRequiresUserAction={false}
           contentInsetAdjustmentBehavior="never"
           style={{ backgroundColor: colors.gray[900] }}
           onContentProcessDidTerminate={probe.terminated}

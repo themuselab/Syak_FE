@@ -1,5 +1,5 @@
-const square = { unit: "DAN-OWlgSSKG40URiYFg", width: 250 };
-const rectangle = { unit: "DAN-K6ZvADhJd7u8Obn1", width: 300 };
+const square = { width: 250 };
+const rectangle = { width: 300 };
 export const creativeHeight = 250;
 export const adCardHeight = creativeHeight + 24 + 8;
 

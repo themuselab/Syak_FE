@@ -1,4 +1,4 @@
-import { FeedGuide } from "./FeedGuide";
+import { FeedAd } from "./FeedAd";
 import { shuffleGuides } from "./feedGuideDeck";
 import { adCardHeight, feedAdLayout, placeFeed } from "./feedAdLayout";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -119,6 +119,8 @@ export function PortfolioGrid({
   const grid = useRef<HTMLDivElement>(null);
   // Keep each slot stable even when virtualization unmounts its card.
   const [guides] = useState(shuffleGuides);
+  // Slots without an ad keep their guide when scrolled back into view.
+  const failedAds = useRef(new Set<number>());
   const [layout, setLayout] = useState({
     count: 2,
     width: 0,
@@ -273,8 +275,10 @@ export function PortfolioGrid({
           ))}
           {format &&
             visibleRows(ads, range, adCardHeight).map((ad) =>
-              <FeedGuide
+              <FeedAd
                 key={"tip" + ad.slot}
+                slot={ad.slot}
+                failed={failedAds.current}
                 guide={guides[(ad.slot - 1) % guides.length]}
                 top={ad.top}
                 format={format}

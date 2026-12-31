@@ -7,21 +7,28 @@ export function isIndexingAgent(ua: string) {
   return /(?:^|[\s(;])(?:meta-webindexer|meta-externalagent|meta-externalfetcher|facebookexternalhit|Googlebot(?:-\w+)?|Google-InspectionTool|AdsBot-Google|Yeti|bingbot|Applebot|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Bytespider|AhrefsBot|SemrushBot|Twitterbot|Slackbot|Discordbot)(?=[\s/;)]|$)/i.test(ua);
 }
 
-/** Automated visits must not enter an experiment. Event delivery is not affected. */
+/** Desktop Linux only (Android and ChromeOS excluded). Since 2026-12-15 an undeclared crawler with this UA has made most of the traffic. */
+function isDesktopLinux(ua: string) {
+  return /X11;(?: \w+;)? Linux/i.test(ua) && !/Android|CrOS/i.test(ua);
+}
+
+/** Automated visits neither enter an experiment nor send events. The page itself is unchanged. */
 export function isAutomatedVisit() {
   if (typeof navigator === 'undefined') return false;
-  return navigator.webdriver === true || isIndexingAgent(navigator.userAgent) || /HeadlessChrome|Lighthouse/i.test(navigator.userAgent);
+  const ua = navigator.userAgent ?? '';
+  return navigator.webdriver === true || isIndexingAgent(ua) || isDesktopLinux(ua) || /HeadlessChrome|Lighthouse/i.test(ua);
 }
 
 /** One delivery owner per destination. GTM must not resend direct GA events. */
 export function createAnalyticsDelivery(options: Options) {
+  const skip = isAutomatedVisit();
   let userId: string | undefined;
   let deviceId = options.deviceId;
   let pending = 0;
   let sdk: Promise<import('@hackler/javascript-sdk').HackleClient | undefined> | undefined;
   const gtm = options.transport === 'gtm' && /^GTM-[A-Z0-9]+$/.test(options.gtmId ?? '');
   function initialize() {
-    if (typeof window === 'undefined' || !options.sdkKey) return;
+    if (skip || typeof window === 'undefined' || !options.sdkKey) return;
     sdk ??= (async () => {
       if (!deviceId && options.getDeviceId) deviceId = await options.getDeviceId();
       const { createInstance } = await import('@hackler/javascript-sdk');
@@ -38,7 +45,7 @@ export function createAnalyticsDelivery(options: Options) {
   return {
     async decideNaverCta(signal: AbortSignal) {
       const currentUserId = userId;
-      if (signal.aborted) return undefined;
+      if (skip || signal.aborted) return undefined;
       const client = await initialize();
       if (!client || !deviceId || signal.aborted) return undefined;
       const user = { deviceId, ...(currentUserId ? { userId: currentUserId } : {}) };
@@ -66,7 +73,7 @@ export function createAnalyticsDelivery(options: Options) {
     },
     setIdentity(id: string | null, anonymous?: string) { userId = id ?? undefined; if (anonymous) deviceId = anonymous; },
     send(name: string, properties: EventProperties) {
-      if (typeof window === 'undefined') return;
+      if (skip || typeof window === 'undefined') return;
       const w = window as BrowserWindow;
       const params: EventProperties = {
         ...properties, schema_version: 2,

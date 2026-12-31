@@ -14,8 +14,8 @@ export function feedAdUnit(width: number): string | undefined {
 
 let ready: Promise<boolean> | undefined;
 /**
- * 첫 광고 자리가 보일 때 한 번만 추적 동의를 확인하고 웹뷰를 등록한다.
- * 거절하면 앱을 다시 켤 때까지 묻지 않고 광고도 요청하지 않는다.
+ * 첫 광고 자리가 보일 때 한 번만 추적 동의를 묻고 웹뷰를 등록한다.
+ * 거절해도 광고는 요청한다(1.0.4 이하 셸은 거절하면 false를 돌려준다).
  */
 export function prepareFeedAds(): Promise<boolean> {
   ready ??= callShell({ type: "prepareFeedAds" })

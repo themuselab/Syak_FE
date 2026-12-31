@@ -19,21 +19,17 @@
     return;
   }
   if (self.banner) return;
+  // 추적 동의는 묻기만 하고 답과 관계없이 광고를 요청한다. 허용하지 않으면 iOS가 광고 식별자를 0으로 준다.
   __weak SyakSearchBanner *weakSelf = self;
   [ATTrackingManager requestTrackingAuthorizationWithCompletionHandler:^(ATTrackingManagerAuthorizationStatus status) {
     dispatch_async(dispatch_get_main_queue(), ^{
       SyakSearchBanner *view = weakSelf;
       if (!view.window || view.generation != generation) return;
-      if (status != ATTrackingManagerAuthorizationStatusAuthorized ||
-          ATTrackingManager.trackingAuthorizationStatus != ATTrackingManagerAuthorizationStatusAuthorized) {
-        if (view.onResult) view.onResult(@{@"filled": @NO});
-        return;
-      }
-      [view loadAuthorizedBanner];
+      [view loadBanner];
     });
   }];
 }
-- (void)loadAuthorizedBanner {
+- (void)loadBanner {
   self.banner = [[AdFitBannerAdView alloc] initWithClientId:@"DAN-9WbUJwt1A9W2rDKt" adUnitSize:@"320x100"];
   self.banner.frame = CGRectMake(0, 0, 320, 100);
   self.banner.delegate = self;

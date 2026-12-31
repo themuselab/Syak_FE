@@ -9,7 +9,8 @@ __attribute__((swiftcall)) extern void SyakAdFitUnregister(
     WKWebView *webView, __attribute__((swift_context)) Class adFit)
     __asm__("_$s8AdFitSDK0aB0C10unRegister7webViewySo05WKWebG0C_tFZ");
 
-// 웹뷰 안의 홈 피드 광고(AdFit HybridAd). 추적을 허용한 사용자의 소비자 화면 웹뷰만 SDK에 등록한다.
+// 웹뷰 안의 홈 피드 광고(AdFit HybridAd). 소비자 화면 웹뷰만 SDK에 등록한다.
+// 추적 동의는 묻기만 하고 답과 관계없이 등록한다. 허용하지 않으면 iOS가 광고 식별자를 0으로 준다.
 @interface SyakAdFitWeb : NSObject <RCTBridgeModule>
 @property(nonatomic, weak) WKWebView *registered;
 @end
@@ -49,7 +50,7 @@ RCT_EXPORT_METHOD(prepare:(NSString *)origin
   if (!host) { resolve(@NO); return; }
   [ATTrackingManager requestTrackingAuthorizationWithCompletionHandler:^(ATTrackingManagerAuthorizationStatus status) {
     dispatch_async(dispatch_get_main_queue(), ^{
-      WKWebView *webView = status == ATTrackingManagerAuthorizationStatusAuthorized ? FindConsumerWebView(host) : nil;
+      WKWebView *webView = FindConsumerWebView(host);
       if (!webView) { resolve(@NO); return; }
       [self registerWebView:webView];
       [self activate:webView until:[NSDate dateWithTimeIntervalSinceNow:3] resolver:resolve];

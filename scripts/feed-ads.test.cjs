@@ -28,11 +28,13 @@ test('only a shell that supports feed ads gets an ad unit', () => {
   assert.equal(feedAdUnit(250), undefined, 'unit not issued');
 });
 
-test('the shell is prepared once and anything but true means no ads', async () => {
+test('the shell is prepared once and a falsy or failed result means no ads', async () => {
   let calls = 0;
   const once = load(async () => { calls++; return true; });
   assert.deepEqual(await Promise.all([once.prepareFeedAds(), once.prepareFeedAds()]), [true, true]);
   assert.equal(calls, 1);
+  assert.equal(await load(async () => 1).prepareFeedAds(), true);
+  assert.equal(await load(async () => 0).prepareFeedAds(), false);
   assert.equal(await load(async () => null).prepareFeedAds(), false);
   assert.equal(await load(async () => { throw new Error('timeout'); }).prepareFeedAds(), false);
 });

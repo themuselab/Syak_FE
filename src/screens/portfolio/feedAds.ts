@@ -19,7 +19,8 @@ let ready: Promise<boolean> | undefined;
  */
 export function prepareFeedAds(): Promise<boolean> {
   ready ??= callShell({ type: "prepareFeedAds" })
-    .then((ok) => ok === true)
+    // 1.0.4·1.0.5 iOS 셸은 성공을 true가 아니라 숫자 1로 돌려준다.
+    .then((ok) => Boolean(ok))
     .catch(() => false);
   return ready;
 }

@@ -84,7 +84,9 @@ RCT_EXPORT_METHOD(prepare:(NSString *)origin
   }
   [sources addObject:@"!!window.kakaoAdFitWebView"];
   [webView evaluateJavaScript:[sources componentsJoinedByString:@"\n;"] completionHandler:^(id result, NSError *error) {
-    resolve(@(!error && [result isKindOfClass:NSNumber.class] && [result boolValue]));
+    // @(a && b)는 int라 JS에 숫자 1로 전달된다. BOOL로 돌려준다.
+    BOOL ready = !error && [result isKindOfClass:NSNumber.class] && [result boolValue];
+    resolve(ready ? @YES : @NO);
   }];
 }
 @end

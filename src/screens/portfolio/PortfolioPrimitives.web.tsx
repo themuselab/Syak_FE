@@ -5,6 +5,8 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "rea
 import type { PortfolioCard } from "@/shared/domain/portfolio/portfolio.types";
 import { portfolioImageUrl } from "@/shared/domain/portfolio/usePortfolioFeed";
 import { imageOverscan } from "@/shared/consumer/imagePolicy";
+import { usePhotoImpression, type PhotoPlace } from "@/shared/consumer/portfolioAnalytics";
+import { track } from "@/shared/lib/analytics";
 export type V2IconName =
   | "home-outline"
   | "user-solid"
@@ -39,18 +41,22 @@ export const PortfolioTile = memo(function PortfolioTile({
   priority = false,
   card,
   onSelect,
+  surface,
+  position,
 }: {
   priority?: boolean;
   card: PortfolioCard;
-  onSelect: (card: PortfolioCard) => void;
-}) {
+  onSelect: (card: PortfolioCard, place: PhotoPlace) => void;
+} & PhotoPlace) {
   const [failed, setFailed] = useState(false);
+  const impressionRef = usePhotoImpression(card, track, { surface, position });
   const ratio = 175.5 / 225;
   // PortfolioGrid already bounds mounted tiles; start these small images immediately.
   return (
     <button
       className="v2-tile"
-      onClick={() => onSelect(card)}
+      ref={impressionRef}
+      onClick={() => onSelect(card, { surface, position })}
       aria-label={`${card.shopName} ${card.category} 디자인 보기`}
     >
       {!failed ? (
@@ -109,12 +115,14 @@ function visibleRows<T extends { top: number; height?: number }>(
 }
 export function PortfolioGrid({
   feedAds = false,
+  surface,
   items,
   onSelect,
 }: {
   feedAds?: boolean;
+  surface: PhotoPlace["surface"];
   items: PortfolioCard[];
-  onSelect: (card: PortfolioCard) => void;
+  onSelect: (card: PortfolioCard, place: PhotoPlace) => void;
 }) {
   const grid = useRef<HTMLDivElement>(null);
   // Keep each slot stable even when virtualization unmounts its card.
@@ -208,7 +216,7 @@ export function PortfolioGrid({
   const { columns, format } = useMemo(() => {
     const columns = Array.from({ length: layout.count }, () => ({
       height: 0,
-      tiles: [] as { card: PortfolioCard; top: number; height: number }[],
+      tiles: [] as { card: PortfolioCard; position: number; top: number; height: number }[],
       ads: [] as { slot: number; top: number }[],
     }));
     const format =
@@ -231,7 +239,7 @@ export function PortfolioGrid({
     const placed = placeFeed(heights, columns.length, layout.gap, format?.span);
     placed.cards.forEach(({ column, top }, index) => {
       const height = heights[index];
-      columns[column].tiles.push({ card: items[index], top, height });
+      columns[column].tiles.push({ card: items[index], position: index + 1, top, height });
       columns[column].height = top + height;
     });
     placed.ads.forEach(({ column, top, slot }) => {
@@ -268,6 +276,8 @@ export function PortfolioGrid({
             >
               <PortfolioTile
                 card={item.card}
+                surface={surface}
+                position={item.position}
                 onSelect={onSelect}
                 priority={item.top < range.bottom - imageOverscan()}
               />

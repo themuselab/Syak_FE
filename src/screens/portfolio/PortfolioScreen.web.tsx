@@ -34,6 +34,7 @@ import { useHardwareBack } from "@/shared/lib/backStack";
 import { decideRegionOnboarding, markShopSource, regionExperimentKey, track } from "@/shared/lib/analytics";
 import { knownPhotoRatio, LoadMore, PortfolioGrid, V2Icon } from "./PortfolioPrimitives.web";
 import { ProgressivePhoto } from "@/shared/consumer/ProgressivePhoto";
+import { photoProperties, usePhotoDwell, type PhotoPlace } from "@/shared/consumer/portfolioAnalytics";
 import "./portfolio.css";
 import "./responsive.css";
 import type { CSSProperties } from "react";
@@ -131,6 +132,7 @@ function PhotoDetail({
           {access.user && <AvailableSlots key={card.shopId} shopId={card.shopId} />}
           <h3>이 샵의 다른 디자인</h3>
           <PortfolioGrid
+            surface="related"
             items={related.items.filter((x) => x.id !== card.id)}
             onSelect={onSelect}
           />
@@ -246,19 +248,11 @@ export function PortfolioScreen() {
   // 웹 portfolioAnalytics.ts의 gallery_view와 같은 이름·속성. 사진 상세를 열 때마다 1회.
   useEffect(() => {
     if (!photo) return;
-    track("gallery_view", {
-      photo_id: photo.id,
-      shop_id: photo.shopId,
-      shop_category: photo.category,
-      shop_type: photo.isPartner ? "partner" : "general",
-      is_partner: photo.isPartner ? 1 : 0,
-      shop_district: photo.region,
-      source: "portfolio",
-      ui_version: "v2",
-      section: "디자인 상세 조회",
-    });
+    track("gallery_view", { ...photoProperties(photo), section: "디자인 상세 조회" });
   }, [photo]);
-  function selectPhoto(card: PortfolioCard) {
+  usePhotoDwell(photo, track);
+  function selectPhoto(card: PortfolioCard, place?: PhotoPlace) {
+    track("card_click", { ...photoProperties(card), ...place, section: "사진 카드 선택" });
     rememberPortfolioCategory(card.category, card.shopId);
     setPhoto(card);
   }
@@ -446,7 +440,7 @@ export function PortfolioScreen() {
                   ))}
                 </div>
               ) : (
-                <PortfolioGrid feedAds items={feed.items} onSelect={selectPhoto} />
+                <PortfolioGrid feedAds surface="feed" items={feed.items} onSelect={selectPhoto} />
               )}
               {!feed.loading && !feed.error && !feed.items.length && (
                 <div className="v2-empty">

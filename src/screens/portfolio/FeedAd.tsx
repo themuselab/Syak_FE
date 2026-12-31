@@ -6,7 +6,7 @@ import { FeedGuide } from "./FeedGuide";
 import type { Guide } from "./feedGuideDeck";
 
 /**
- * 홈 피드 광고 자리. 광고를 쓸 수 없거나(브라우저·추적 미동의·광고 없음) 준비 중이면 안내 카드를 보여준다.
+ * 홈 피드 광고 자리. 광고를 쓸 수 없거나(브라우저·광고 없음) 준비 중이면 안내 카드를 보여준다.
  * 두 카드의 높이가 같아 바뀌어도 사진이 밀리지 않는다.
  */
 export function FeedAd({ slot, guide, top, format, failed }: {

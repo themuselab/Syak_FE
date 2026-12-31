@@ -28,7 +28,7 @@ test('only a shell that supports feed ads gets an ad unit', () => {
   assert.equal(feedAdUnit(250), undefined, 'unit not issued');
 });
 
-test('consent is requested once and anything but true means no ads', async () => {
+test('the shell is prepared once and anything but true means no ads', async () => {
   let calls = 0;
   const once = load(async () => { calls++; return true; });
   assert.deepEqual(await Promise.all([once.prepareFeedAds(), once.prepareFeedAds()]), [true, true]);

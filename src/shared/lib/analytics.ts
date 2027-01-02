@@ -4,15 +4,21 @@ import { Platform } from 'react-native';
 import { useAuthStore } from '@/shared/domain/auth/auth.store';
 import { getDeviceId } from '@/shared/lib/deviceId';
 import { inShell, shellInfo } from '@/shell/bridgeClient';
-import { createAnalyticsDelivery, installInteractionTracking } from './analyticsDelivery';
+import { createAnalyticsDelivery, installInteractionTracking, isAutomatedVisit } from './analyticsDelivery';
 import { createClarityTracking } from './behaviorTracking';
+import { takeBrowserLogin } from './browserLogin';
+import { createMetaPixel } from './metaPixel';
+
+// 브라우저로 연 app.themuselab.kr에서만 켠다. 앱(웹뷰) 안에서는 iOS 추적 동의 없이 보내지 않도록 끈다.
+const metaPixel = createMetaPixel(process.env.EXPO_PUBLIC_META_PIXEL_ID ?? '2382133732196156', () => shellInfo() !== null || isAutomatedVisit());
+const clarity = createClarityTracking(process.env.EXPO_PUBLIC_CLARITY_PROJECT_ID ?? 'zd1l2cqi0i');
 
 const delivery = createAnalyticsDelivery({
   sdkKey: process.env.EXPO_PUBLIC_HACKLE_SDK_KEY,
   getDeviceId,
   gtmId: process.env.EXPO_PUBLIC_GTM_ID,
   transport: process.env.EXPO_PUBLIC_ANALYTICS_TRANSPORT,
-  onEvent: createClarityTracking(process.env.EXPO_PUBLIC_CLARITY_PROJECT_ID ?? 'zd1l2cqi0i'),
+  onEvent: (name, params) => { metaPixel.onEvent(name, params); clarity(name, params); },
 });
 
 export const decideNaverCta = (signal: AbortSignal) => delivery.decideNaverCta(signal);
@@ -251,6 +257,7 @@ export function initAnalytics(): () => void {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return () => {};
   if (initialized) return () => {};
   initialized = true;
+  metaPixel.start();
   const stopInteractions = installInteractionTracking((name, params) => trackCore(name, params));
   let referrerHost = 'direct';
   try { if (document.referrer) referrerHost = new URL(document.referrer).hostname; } catch { /* unavailable */ }
@@ -272,8 +279,15 @@ export function initAnalytics(): () => void {
     .catch(() => {});
 
   // user_id = 로그인 유저의 내부 UUID. 로그아웃(user=null)이면 해제.
-  setAnalyticsUserId(useAuthStore.getState().user?.id ?? null);
-  const unsub = useAuthStore.subscribe((s) => setAnalyticsUserId(s.user?.id ?? null));
+  // 브라우저 소셜 로그인은 페이지를 떠났다 돌아오므로, 돌아와서 유저가 확인된 때 완료로 센다.
+  const syncUser = (id: string | null) => {
+    setAnalyticsUserId(id);
+    if (!id) return;
+    const done = takeBrowserLogin();
+    if (done) track.auth(done.provider, done.isNewUser);
+  };
+  syncUser(useAuthStore.getState().user?.id ?? null);
+  const unsub = useAuthStore.subscribe((s) => syncUser(s.user?.id ?? null));
 
   // app_first_open — 셸(iOS/Android 앱) 안에서 처음 실행됐을 때만. AsyncStorage(웹뷰 localStorage)
   // 플래그로 설치당 1회. 앱 삭제·재설치 시 저장소가 지워져 다시 1회.
